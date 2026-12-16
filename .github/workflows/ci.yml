@@ -23,8 +23,8 @@ jobs:
         with:
           version: "0.13.9"
       - run: uv sync --frozen
-      - run: uv run --frozen ruff check .
-      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen ruff check . ../data
+      - run: uv run --frozen ruff format --check . ../data
       - run: uv run --frozen pytest
 
   web:

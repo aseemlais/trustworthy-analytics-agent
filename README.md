@@ -27,8 +27,10 @@ Open the homepage on port 3000.
 After installation, run these commands from the repository root. GitHub Actions runs the same checks on pushes and pull requests to main.
 
 ```sh
-(cd api && uv run --frozen ruff check . && uv run --frozen ruff format --check . && uv run --frozen pytest)
+(cd api && uv run --frozen ruff check . ../data && uv run --frozen ruff format --check . ../data && uv run --frozen pytest)
 (cd web && npm run lint && npm run typecheck && npm run build)
 ```
 
 See [the specification](SPEC.md) and [design decisions](docs/decisions.md).
+
+See [local data generation](data/README.md) for the seeded retail dataset and report.
