@@ -21,3 +21,9 @@
 - Replace whole-rupee pricing with 20-paise increments. Unlike arbitrary paise endings, these keep every five-point discount and cost percentage exact at two decimals.
 - Weight each store by open days and vary festive demand by store and month instead of doubling every store's volume. Restrict pending status to the final week to model outstanding orders at the cutoff.
 - Randomly partition the fixed item total instead of repeating four basket sizes. Split some multi-unit refunds across dates to exercise return aggregation without changing the quantity limit.
+
+## Task 4
+
+- Generate seed 42 in a temporary directory to avoid stale local CSVs. Use transactional PostgreSQL COPY and reject nonempty targets instead of replacing data.
+- Grant SELECT explicitly on the eight retail tables. A schema-wide grant could expose future application tables. Keep logging permissions separate.
+- Test a fresh reader login and require PostgreSQL error 42501 on a zero-row UPDATE. A connection failure or a read-only transaction would not prove table permissions.

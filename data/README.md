@@ -40,3 +40,26 @@ environment. Stores open between January and June 2025, so early regional
 totals cover fewer active stores. Pending orders are limited to the last
 seven days. Random basket boundaries preserve 120,000 items in 50,000 orders.
 Recent sales have less time to accumulate returns before the cutoff.
+
+## One-time Neon import
+
+Use only an approved empty database on an existing Neon project. The owner
+must have permission to create roles and tables. Use a direct endpoint
+without the pooler. Set NEON_ADMIN_URL to the owner connection URI and
+NEON_READER_PASSWORD to a new random password of at least 24 ASCII
+characters in the process environment or a private ignored repository-root
+`.env`. Never commit these values or deploy owner credentials to the API.
+
+From the repository root run `uv run --project api python -m data.load_neon`.
+The loader enforces certificate verification, creates the eight existing
+tables and loads fresh seed-42 data in one transaction. It refuses existing
+tables or a pre-existing retail_reader. It leaves logging permissions alone.
+
+After commit the loader connects separately as retail_reader, counts every
+table and expects permission denied (42501) on a zero-row UPDATE. If this
+second step fails, the import remains committed. Investigate the reader
+connection before making any further changes. Do not clear the database.
+
+For local verification run `uv run --project api pytest api/tests/test_postgres.py`
+with PostgreSQL's bin directory on PATH. The test uses a temporary private
+Unix socket with password authentication. It never reads Neon credentials.
