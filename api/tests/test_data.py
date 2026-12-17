@@ -102,3 +102,33 @@ def test_south_decline(dataset):
     assert len(rows) == 10 and len(drivers) == 2
     assert all(count > 0 and loss > 0 for _, count, loss in drivers)
     assert 0 < sum(row[2] for row in rows) < 2 * sum(row[2] for row in drivers)
+
+
+def test_store_openings_and_pending_window(dataset):
+    db, _ = dataset
+    assert db.execute("SELECT count(DISTINCT opened_on) FROM stores").fetchone()[0] > 20
+    assert db.execute("""
+        SELECT count(*) > 0 AND min(order_date) >= DATE '2026-11-24'
+        FROM orders WHERE status='pending'
+    """).fetchone()[0]
+
+
+def test_baskets_and_fractional_prices(dataset):
+    db, _ = dataset
+    assert db.execute("""
+        SELECT count(*) = 50000 AND min(n) = 1 AND max(n) > 4
+        FROM (SELECT order_id, count(*) n FROM order_items GROUP BY order_id)
+    """).fetchone()[0]
+    assert db.execute("""
+        SELECT count(DISTINCT list_price % 1) > 1 FROM products
+    """).fetchone()[0]
+
+
+def test_split_returns(dataset):
+    db, _ = dataset
+    assert db.execute("""
+        SELECT count(*) > 0 AND bool_and(events = dates) FROM (
+            SELECT order_item_id, count(*) events, count(DISTINCT return_date) dates
+            FROM returns GROUP BY order_item_id HAVING count(*) > 1
+        )
+    """).fetchone()[0]

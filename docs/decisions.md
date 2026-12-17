@@ -15,3 +15,9 @@
 - Use embedded DuckDB for local schema checks and reporting. SQLite numeric affinity can convert fractional prices to binary floats. DuckDB preserves fixed-point columns without a server.
 - Allocate the fixed order total with cumulative integer weights. Independent random draws could obscure the two-store decline. Randomize dates, baskets and customers within the allocation.
 - Use integer-rupee list prices and percentage discounts so the paid price fits two decimal places without intermediate rounding.
+
+## Task 3
+
+- Replace whole-rupee pricing with 20-paise increments. Unlike arbitrary paise endings, these keep every five-point discount and cost percentage exact at two decimals.
+- Weight each store by open days and vary festive demand by store and month instead of doubling every store's volume. Restrict pending status to the final week to model outstanding orders at the cutoff.
+- Randomly partition the fixed item total instead of repeating four basket sizes. Split some multi-unit refunds across dates to exercise return aggregation without changing the quantity limit.
