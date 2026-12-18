@@ -1,3 +1,5 @@
+import "@fontsource-variable/dm-sans";
+import "./style.css";
 import type { ReactNode } from "react";
 
 export const metadata = { title: "Trustworthy | Retail analytics" };

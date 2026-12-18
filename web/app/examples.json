@@ -1,0 +1,155 @@
+[
+  {
+    "question": "What were sales by region last month?",
+    "status": "ok",
+    "answer": "region = East, net revenue = 6637225.80\nregion = North, net revenue = 6567470.10\nregion = South, net revenue = 5545924.90\nregion = West, net revenue = 6729901.20\nSales means net revenue. Last month means November 2026.",
+    "assumptions": [
+      "Sales means net revenue.",
+      "Last month means November 2026."
+    ],
+    "sql": "WITH \"refunds\" AS (SELECT \"returns\".\"order_item_id\" AS \"order_item_id\", SUM(\"returns\".\"quantity\") AS \"qty\" FROM \"public\".\"returns\" AS \"returns\" GROUP BY \"returns\".\"order_item_id\") SELECT \"r\".\"name\" AS \"region\", SUM((\"i\".\"quantity\" - COALESCE(\"f\".\"qty\", 0)) * \"i\".\"unit_price\") AS \"net_revenue\" FROM \"public\".\"orders\" AS \"o\" JOIN \"public\".\"stores\" AS \"s\" ON \"o\".\"store_id\" = \"s\".\"store_id\" JOIN \"public\".\"regions\" AS \"r\" ON \"s\".\"region_id\" = \"r\".\"region_id\" JOIN \"public\".\"order_items\" AS \"i\" ON \"o\".\"order_id\" = \"i\".\"order_id\" JOIN \"public\".\"products\" AS \"p\" ON \"i\".\"product_id\" = \"p\".\"product_id\" LEFT JOIN \"refunds\" AS \"f\" ON \"i\".\"order_item_id\" = \"f\".\"order_item_id\" WHERE \"o\".\"status\" = 'completed' AND \"o\".\"order_date\" BETWEEN CAST('2026-11-01' AS DATE) AND CAST('2026-11-30' AS DATE) GROUP BY \"r\".\"name\" ORDER BY \"region\" LIMIT 500",
+    "columns": [
+      "region",
+      "net_revenue"
+    ],
+    "rows": [
+      {
+        "region": "East",
+        "net_revenue": "6637225.80"
+      },
+      {
+        "region": "North",
+        "net_revenue": "6567470.10"
+      },
+      {
+        "region": "South",
+        "net_revenue": "5545924.90"
+      },
+      {
+        "region": "West",
+        "net_revenue": "6729901.20"
+      }
+    ],
+    "chart_spec": {
+      "type": "bar",
+      "x": "region",
+      "y": "net_revenue"
+    },
+    "model": null,
+    "tokens": 0
+  },
+  {
+    "question": "Show gross margin by region last month",
+    "status": "ok",
+    "answer": "region = East, gross margin = 3052408.44\nregion = North, gross margin = 3029260.85\nregion = South, gross margin = 2560361.15\nregion = West, gross margin = 3116196.38\nLast month means November 2026.",
+    "assumptions": [
+      "Last month means November 2026."
+    ],
+    "sql": "WITH \"refunds\" AS (SELECT \"returns\".\"order_item_id\" AS \"order_item_id\", SUM(\"returns\".\"quantity\") AS \"qty\" FROM \"public\".\"returns\" AS \"returns\" GROUP BY \"returns\".\"order_item_id\") SELECT \"r\".\"name\" AS \"region\", SUM((\"i\".\"quantity\" - COALESCE(\"f\".\"qty\", 0)) * (\"i\".\"unit_price\" - \"p\".\"unit_cost\")) AS \"gross_margin\" FROM \"public\".\"orders\" AS \"o\" JOIN \"public\".\"stores\" AS \"s\" ON \"o\".\"store_id\" = \"s\".\"store_id\" JOIN \"public\".\"regions\" AS \"r\" ON \"s\".\"region_id\" = \"r\".\"region_id\" JOIN \"public\".\"order_items\" AS \"i\" ON \"o\".\"order_id\" = \"i\".\"order_id\" JOIN \"public\".\"products\" AS \"p\" ON \"i\".\"product_id\" = \"p\".\"product_id\" LEFT JOIN \"refunds\" AS \"f\" ON \"i\".\"order_item_id\" = \"f\".\"order_item_id\" WHERE \"o\".\"status\" = 'completed' AND \"o\".\"order_date\" BETWEEN CAST('2026-11-01' AS DATE) AND CAST('2026-11-30' AS DATE) GROUP BY \"r\".\"name\" ORDER BY \"region\" LIMIT 500",
+    "columns": [
+      "region",
+      "gross_margin"
+    ],
+    "rows": [
+      {
+        "region": "East",
+        "gross_margin": "3052408.44"
+      },
+      {
+        "region": "North",
+        "gross_margin": "3029260.85"
+      },
+      {
+        "region": "South",
+        "gross_margin": "2560361.15"
+      },
+      {
+        "region": "West",
+        "gross_margin": "3116196.38"
+      }
+    ],
+    "chart_spec": {
+      "type": "bar",
+      "x": "region",
+      "y": "gross_margin"
+    },
+    "model": null,
+    "tokens": 0
+  },
+  {
+    "question": "Show completed orders by region last month",
+    "status": "ok",
+    "answer": "region = East, completed orders = 721\nregion = North, completed orders = 721\nregion = South, completed orders = 619\nregion = West, completed orders = 746\nLast month means November 2026.",
+    "assumptions": [
+      "Last month means November 2026."
+    ],
+    "sql": "WITH \"refunds\" AS (SELECT \"returns\".\"order_item_id\" AS \"order_item_id\", SUM(\"returns\".\"quantity\") AS \"qty\" FROM \"public\".\"returns\" AS \"returns\" GROUP BY \"returns\".\"order_item_id\") SELECT \"r\".\"name\" AS \"region\", COUNT(DISTINCT \"o\".\"order_id\") AS \"completed_orders\" FROM \"public\".\"orders\" AS \"o\" JOIN \"public\".\"stores\" AS \"s\" ON \"o\".\"store_id\" = \"s\".\"store_id\" JOIN \"public\".\"regions\" AS \"r\" ON \"s\".\"region_id\" = \"r\".\"region_id\" JOIN \"public\".\"order_items\" AS \"i\" ON \"o\".\"order_id\" = \"i\".\"order_id\" JOIN \"public\".\"products\" AS \"p\" ON \"i\".\"product_id\" = \"p\".\"product_id\" LEFT JOIN \"refunds\" AS \"f\" ON \"i\".\"order_item_id\" = \"f\".\"order_item_id\" WHERE \"o\".\"status\" = 'completed' AND \"o\".\"order_date\" BETWEEN CAST('2026-11-01' AS DATE) AND CAST('2026-11-30' AS DATE) GROUP BY \"r\".\"name\" ORDER BY \"region\" LIMIT 500",
+    "columns": [
+      "region",
+      "completed_orders"
+    ],
+    "rows": [
+      {
+        "region": "East",
+        "completed_orders": 721
+      },
+      {
+        "region": "North",
+        "completed_orders": 721
+      },
+      {
+        "region": "South",
+        "completed_orders": 619
+      },
+      {
+        "region": "West",
+        "completed_orders": 746
+      }
+    ],
+    "chart_spec": {
+      "type": "bar",
+      "x": "region",
+      "y": "completed_orders"
+    },
+    "model": null,
+    "tokens": 0
+  },
+  {
+    "question": "Show average order value by region last month",
+    "status": "ok",
+    "answer": "region = East, average order value = 9205.58\nregion = North, average order value = 9108.84\nregion = South, average order value = 8959.49\nregion = West, average order value = 9021.32\nLast month means November 2026.",
+    "assumptions": [
+      "Last month means November 2026."
+    ],
+    "sql": "WITH \"refunds\" AS (SELECT \"returns\".\"order_item_id\" AS \"order_item_id\", SUM(\"returns\".\"quantity\") AS \"qty\" FROM \"public\".\"returns\" AS \"returns\" GROUP BY \"returns\".\"order_item_id\") SELECT \"r\".\"name\" AS \"region\", ROUND(SUM((\"i\".\"quantity\" - COALESCE(\"f\".\"qty\", 0)) * \"i\".\"unit_price\") / NULLIF(COUNT(DISTINCT \"o\".\"order_id\"), 0), 2) AS \"average_order_value\" FROM \"public\".\"orders\" AS \"o\" JOIN \"public\".\"stores\" AS \"s\" ON \"o\".\"store_id\" = \"s\".\"store_id\" JOIN \"public\".\"regions\" AS \"r\" ON \"s\".\"region_id\" = \"r\".\"region_id\" JOIN \"public\".\"order_items\" AS \"i\" ON \"o\".\"order_id\" = \"i\".\"order_id\" JOIN \"public\".\"products\" AS \"p\" ON \"i\".\"product_id\" = \"p\".\"product_id\" LEFT JOIN \"refunds\" AS \"f\" ON \"i\".\"order_item_id\" = \"f\".\"order_item_id\" WHERE \"o\".\"status\" = 'completed' AND \"o\".\"order_date\" BETWEEN CAST('2026-11-01' AS DATE) AND CAST('2026-11-30' AS DATE) GROUP BY \"r\".\"name\" ORDER BY \"region\" LIMIT 500",
+    "columns": [
+      "region",
+      "average_order_value"
+    ],
+    "rows": [
+      {
+        "region": "East",
+        "average_order_value": "9205.58"
+      },
+      {
+        "region": "North",
+        "average_order_value": "9108.84"
+      },
+      {
+        "region": "South",
+        "average_order_value": "8959.49"
+      },
+      {
+        "region": "West",
+        "average_order_value": "9021.32"
+      }
+    ],
+    "chart_spec": {
+      "type": "bar",
+      "x": "region",
+      "y": "average_order_value"
+    },
+    "model": null,
+    "tokens": 0
+  }
+]

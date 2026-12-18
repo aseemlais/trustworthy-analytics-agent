@@ -45,3 +45,9 @@
 - Call the same agent as /ask in process so the public request limit does not distort scores. Measure agent latency separately from reference execution and pacing.
 - Match rows one to one by value. Sorting and rounding independently can mispair duplicates or values near the tolerance boundary.
 - Keep the rules-only comparison separate from live reports. Count unavailable runs as misses and surface them separately so missing coverage stays visible.
+
+## Task 8
+
+- Route questions through a Next.js server endpoint. Browser clients use a same-origin URL and only the API needs database and model credentials. This avoids configuring cross-origin access. The API can see a shared proxy address, so visitors can share its rate limit.
+- Show an explicitly labeled, reproducible example on first load. When the API URL is unset only four exact examples are available. When configured, every submission calls the API and errors stay visible.
+- Keep history and bookmarks in page memory to avoid retaining questions across sessions on shared devices.
