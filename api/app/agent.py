@@ -123,5 +123,7 @@ def ask(question: str) -> Run:
         run.status = "unavailable"
     if run.status != "ok":
         run.answer = MESSAGES[run.status]
+        if run.status == "unavailable" and not run.model and metric_sql(question):
+            run.answer = "The retail database is unavailable. Please retry shortly. If this persists, check the reader connection."
     run.latency_ms = round((monotonic() - start) * 1000)
     return run

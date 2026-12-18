@@ -186,9 +186,16 @@ def validate_sql(sql: str) -> str:
 def execute_sql(sql: str) -> list[dict]:
     """Use a fresh reader session. Never fall back to owner credentials."""
     guarded = validate_sql(sql)
+    url = os.environ["RETAIL_READER_DATABASE_URL"].strip()
+    if url.startswith("RETAIL_READER_DATABASE_URL="):
+        url = url.split("=", 1)[1].strip()
+    if url[:1] in ('"', "'") and url.endswith(url[0]):
+        url = url[1:-1].strip()
+    if not url:
+        raise KeyError("RETAIL_READER_DATABASE_URL")
     with psycopg.connect(
-        os.environ["RETAIL_READER_DATABASE_URL"],
-        connect_timeout=5,
+        url,
+        connect_timeout=15,
         row_factory=dict_row,
     ) as conn:
         conn.read_only = True

@@ -51,3 +51,7 @@
 - Route questions through a Next.js server endpoint. Browser clients use a same-origin URL and only the API needs database and model credentials. This avoids configuring cross-origin access. The API can see a shared proxy address, so visitors can share its rate limit.
 - Show an explicitly labeled, reproducible example on first load. When the API URL is unset only four exact examples are available. When configured, every submission calls the API and errors stay visible.
 - Keep history and bookmarks in page memory to avoid retaining questions across sessions on shared devices.
+
+## Reader diagnostics
+
+Render runs a read-only sales-by-region check at startup. The process health endpoint remains independent of database availability. Log only the row count or an error category because raw database exceptions can contain credentials. Allow 15 seconds for a sleeping database to connect while keeping the five-second SQL timeout.

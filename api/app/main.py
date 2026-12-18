@@ -1,13 +1,58 @@
+import logging
+import os
 from collections import OrderedDict, deque
+from contextlib import asynccontextmanager
 from threading import Lock
 from time import monotonic
 
+import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent import Run, ask
+from app.metrics import metric_sql
+from app.sql_guard import execute_sql
 
-app = FastAPI(title="Trustworthy")
+
+def check_reader():
+    # Never log raw driver exceptions. They may include connection details.
+    try:
+        rows = execute_sql(metric_sql("What were sales by region last month?"))
+    except KeyError:
+        return "missing_url"
+    except PermissionError:
+        return "wrong_role"
+    except TimeoutError:
+        return "query_timeout"
+    except psycopg.Error as exc:
+        for phrase, code in [
+            ("password authentication", "authentication"),
+            ("no password", "missing_password"),
+            ("could not translate", "hostname"),
+            ("resolve", "hostname"),
+            ("timeout", "connect_timeout"),
+            ("does not exist", "missing_object"),
+            ("permission denied", "permissions"),
+            ("ssl", "tls"),
+            ("invalid", "invalid_url"),
+            ("missing", "invalid_url"),
+        ]:
+            if phrase in str(exc).lower():
+                return code
+        return exc.sqlstate or type(exc).__name__
+    return f"regional_rows={len(rows)}"
+
+
+@asynccontextmanager
+async def lifespan(app):
+    if os.getenv("RENDER") == "true":
+        logging.getLogger("uvicorn.error").info(
+            "Retail reader check %s", check_reader()
+        )
+    yield
+
+
+app = FastAPI(title="Trustworthy", lifespan=lifespan)
 
 
 class Health(BaseModel):
