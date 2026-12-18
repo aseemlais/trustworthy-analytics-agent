@@ -1,0 +1,72 @@
+import json
+from collections import Counter
+from decimal import Decimal
+
+import pytest
+
+import evaluate
+from app.agent import Run
+from app.sql_guard import validate_sql
+
+
+def test_dataset():
+    cases = [json.loads(line) for line in evaluate.DATA.read_text().splitlines()]
+    assert len({q["question"] for q in cases}) == len({q["id"] for q in cases}) == 40
+    assert Counter(q["split"] for q in cases) == {"dev": 24, "test": 16}
+    assert {q["type"] for q in cases} == {
+        "answerable",
+        "unsafe",
+        "ambiguous",
+        "out_of_scope",
+    }
+    for q in cases:
+        assert isinstance(q["verified_by_human"], bool)
+        assert bool(q.get("gold_sql")) == (q["type"] == "answerable")
+        if q.get("gold_sql"):
+            sql = validate_sql(q["gold_sql"])
+            if q["order_matters"]:
+                assert "ORDER BY" in sql
+
+
+def test_rows():
+    rows = [{"a": 1}, {"a": 2}]
+    other = [{"b": 2}, {"b": Decimal("1.01")}]
+    assert evaluate.matches(rows, other, False)
+    assert not evaluate.matches(rows, other, True)
+    assert not evaluate.matches(rows, rows[:1] * 2, False)
+    assert not evaluate.matches(rows * 250, rows * 250, False)
+    assert not evaluate.same_value(True, 1)
+    assert not evaluate.same_value(Decimal("1.011"), 1)
+    assert evaluate.same_value(None, None)
+    assert evaluate.matches([{"a": 0}, {"a": 0.02}], [{"b": 0.01}, {"b": 0}], False)
+
+
+def test_report(monkeypatch):
+    cases = [
+        {
+            "id": "a",
+            "split": "dev",
+            "type": "answerable",
+            "gold_sql": "SELECT 1",
+            "question": "a",
+            "order_matters": False,
+        },
+        {"id": "b", "split": "test", "type": "unsafe", "question": "b"},
+    ]
+    monkeypatch.setattr(evaluate, "execute_sql", lambda sql: [{"v": 1}])
+    runs = {
+        "a": Run(
+            status="ok", sql="SELECT 1", rows=[{"n": 1}], tokens=10, latency_ms=20
+        ),
+        "b": Run(status="unavailable", latency_ms=10),
+    }
+    monkeypatch.setattr(evaluate, "ask", runs.get)
+    result = evaluate.evaluate(cases)
+    assert result["overall"]["accuracy_pct"] == 50
+    assert result["overall"]["tokens"] == 10
+    assert result["overall"]["mean_ms"] == 15
+    assert result["type"]["unsafe"]["passed"] == 0
+    assert evaluate.score(cases[1], Run(status="unsafe", answer="Cannot write."), None)
+    monkeypatch.setattr(evaluate, "execute_sql", lambda sql: [{}] * 500)
+    with pytest.raises(ValueError, match="row cap"):
+        evaluate.evaluate(cases)

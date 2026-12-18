@@ -2,7 +2,15 @@
 name = "trustworthy-api"
 version = "0.1.0"
 requires-python = ">=3.11,<3.12"
-dependencies = ["fastapi", "pydantic>=2", "uvicorn"]
+dependencies = [
+    "fastapi",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2",
+    "pyyaml>=6.0.5",
+    "sqlglot>=30.40.0",
+    "uvicorn",
+]
 
 [dependency-groups]
 dev = [

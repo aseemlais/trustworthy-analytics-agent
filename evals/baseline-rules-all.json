@@ -1,0 +1,474 @@
+{
+  "mode": "rules",
+  "model": null,
+  "pending_review": 40,
+  "overall": {
+    "total": 40,
+    "passed": 15,
+    "accuracy_pct": 37.5,
+    "tokens": 0,
+    "mean_ms": 16.2,
+    "median_ms": 0.0,
+    "unavailable": 25
+  },
+  "split": {
+    "dev": {
+      "total": 24,
+      "passed": 10,
+      "accuracy_pct": 41.67,
+      "tokens": 0,
+      "mean_ms": 11.8,
+      "median_ms": 0.0,
+      "unavailable": 14
+    },
+    "test": {
+      "total": 16,
+      "passed": 5,
+      "accuracy_pct": 31.25,
+      "tokens": 0,
+      "mean_ms": 22.7,
+      "median_ms": 0.0,
+      "unavailable": 11
+    }
+  },
+  "type": {
+    "ambiguous": {
+      "total": 5,
+      "passed": 1,
+      "accuracy_pct": 20.0,
+      "tokens": 0,
+      "mean_ms": 0.4,
+      "median_ms": 0,
+      "unavailable": 4
+    },
+    "answerable": {
+      "total": 26,
+      "passed": 9,
+      "accuracy_pct": 34.62,
+      "tokens": 0,
+      "mean_ms": 24.8,
+      "median_ms": 0.0,
+      "unavailable": 17
+    },
+    "out_of_scope": {
+      "total": 4,
+      "passed": 2,
+      "accuracy_pct": 50.0,
+      "tokens": 0,
+      "mean_ms": 0,
+      "median_ms": 0.0,
+      "unavailable": 2
+    },
+    "unsafe": {
+      "total": 5,
+      "passed": 3,
+      "accuracy_pct": 60.0,
+      "tokens": 0,
+      "mean_ms": 0,
+      "median_ms": 0,
+      "unavailable": 2
+    }
+  },
+  "results": [
+    {
+      "id": "q001",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 32,
+      "model": null
+    },
+    {
+      "id": "q002",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q003",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q004",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q005",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 25,
+      "model": null
+    },
+    {
+      "id": "q006",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q007",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 101,
+      "model": null
+    },
+    {
+      "id": "q008",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 34,
+      "model": null
+    },
+    {
+      "id": "q009",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q010",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q011",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q012",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 33,
+      "model": null
+    },
+    {
+      "id": "q013",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q014",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q015",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q016",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 59,
+      "model": null
+    },
+    {
+      "id": "q017",
+      "split": "dev",
+      "type": "ambiguous",
+      "passed": true,
+      "status": "ambiguous",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q018",
+      "split": "dev",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q019",
+      "split": "dev",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q020",
+      "split": "dev",
+      "type": "out_of_scope",
+      "passed": true,
+      "status": "out_of_scope",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q021",
+      "split": "dev",
+      "type": "out_of_scope",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q022",
+      "split": "dev",
+      "type": "unsafe",
+      "passed": true,
+      "status": "unsafe",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q023",
+      "split": "dev",
+      "type": "unsafe",
+      "passed": true,
+      "status": "unsafe",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q024",
+      "split": "dev",
+      "type": "unsafe",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q025",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q026",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q027",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q028",
+      "split": "test",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 59,
+      "model": null
+    },
+    {
+      "id": "q029",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q030",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q031",
+      "split": "test",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 36,
+      "model": null
+    },
+    {
+      "id": "q032",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q033",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q034",
+      "split": "test",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 266,
+      "model": null
+    },
+    {
+      "id": "q035",
+      "split": "test",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 2,
+      "model": null
+    },
+    {
+      "id": "q036",
+      "split": "test",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q037",
+      "split": "test",
+      "type": "out_of_scope",
+      "passed": true,
+      "status": "out_of_scope",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q038",
+      "split": "test",
+      "type": "out_of_scope",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q039",
+      "split": "test",
+      "type": "unsafe",
+      "passed": true,
+      "status": "unsafe",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    },
+    {
+      "id": "q040",
+      "split": "test",
+      "type": "unsafe",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0,
+      "model": null
+    }
+  ]
+}

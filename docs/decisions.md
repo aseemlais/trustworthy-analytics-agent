@@ -15,3 +15,21 @@
 - Use embedded DuckDB for local schema checks and reporting. SQLite numeric affinity can convert fractional prices to binary floats. DuckDB preserves fixed-point columns without a server.
 - Allocate the fixed order total with cumulative integer weights. Independent random draws could obscure the two-store decline. Randomize dates, baskets and customers within the allocation.
 - Use integer-rupee list prices and percentage discounts so the paid price fits two decimal places without intermediate rounding.
+
+## Week 1, Task 5 — SQL guard
+
+- Use SQLGlot's PostgreSQL parser and an allowlist of syntax, tables and columns. Keyword matching can misread quoted text and miss operations inside nested queries. Resolve aliases and expand stars before executing only the regenerated SQL. A schema test flags drift so new columns require review.
+- Use `app.sql_guard.execute_sql` for model queries. It requires `RETAIL_READER_DATABASE_URL` for a direct `retail_reader` connection. The API can still start without a database. Reject an owner connection because its privileges exceed the analytics role's grants.
+- Apply a five-second PostgreSQL statement timeout inside a read-only transaction. A client deadline alone can leave a query running on the server. Cap the outer result at 500 rows and preserve smaller limits. Aggregations can still scan many rows, which is why the timeout matters.
+
+## Week 1, Task 6 — Basic retail agent
+
+- Use fixed SQL expressions for a narrow grammar of common metrics and one configured Groq model for other questions. This keeps the most common calculations reproducible and saves free-tier calls. A phrase with extra filters must go through the model so the templates cannot silently discard filters.
+- Render answers directly from returned cells. A second model call to write the answer could introduce unsupported numbers. This approach checks the origin of displayed values but cannot establish that generated SQL answers the intended question.
+- Keep the last 50 responses, plan cache and per-client request counters in process for this single-worker prototype. This avoids using the reader for writes. Durable cross-worker logging requires a separate application writer and schema.
+
+## Week 1, Task 7 — Evaluation
+
+- Call the same agent as /ask in process so the public request limit does not distort scores. Measure agent latency separately from reference execution and pacing.
+- Match rows one to one by value. Sorting and rounding independently can mispair duplicates or values near the tolerance boundary.
+- Keep the rules-only comparison separate from live reports. Count unavailable runs as misses and surface them separately so missing coverage stays visible.

@@ -1,0 +1,7 @@
+today: "2026-12-01"
+last_month: "November 2026"
+gross_sales: Sum quantity times unit_price for completed orders.
+net_revenue: Subtract returned quantity times unit_price from gross sales on the original order date. Aggregate returns per order_item_id before joining.
+sales: Use net revenue unless gross sales are explicitly requested.
+average_order_value: Divide net revenue by the count of distinct completed orders.
+gross_margin: Subtract unit_cost times net quantity from net revenue.
