@@ -23,7 +23,9 @@ A retail analytics agent with a control room. Users ask questions in English and
 - Never invent metrics. Report only numbers produced by a script in this repo.
 
 ## Working method
-- One task at a time. State the plan, implement, test, summarise.
+- Complete one task end to end without waiting. State the plan, implement, test, commit, push and confirm GitHub Actions is green for that commit. Then stop.
+- Ask the owner first about anything that costs money, adds a service, deletes data, or changes security, the schema, business definitions, metrics or test answers.
 - Before marking a task done: `ruff check`, `pytest`, and `npm run build` if `web/` changed.
-- Record design decisions in `docs/decisions.md`, with the reason and the alternative rejected.
+- Decide routine technical details yourself. Record decisions in `docs/decisions.md`, with the reason and the alternative rejected.
 - Explain non-obvious code so the owner can defend it in an interview.
+- End each task with a short report covering what was done, evidence, decisions made, problems or risks, and what the owner needs to do.

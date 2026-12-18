@@ -18,6 +18,12 @@ dev = [
     "ruff",
     "httpx2",
     "duckdb>=2.0.1",
+    "nbclient>=0.11.0",
+    "nbformat>=5.11.1",
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
 ]
 
 [tool.pytest.ini_options]

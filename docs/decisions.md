@@ -16,6 +16,18 @@
 - Allocate the fixed order total with cumulative integer weights. Independent random draws could obscure the two-store decline. Randomize dates, baskets and customers within the allocation.
 - Use integer-rupee list prices and percentage discounts so the paid price fits two decimal places without intermediate rounding.
 
+## Task 3
+
+- Replace whole-rupee pricing with 20-paise increments. Unlike arbitrary paise endings, these keep every five-point discount and cost percentage exact at two decimals.
+- Weight each store by open days and vary festive demand by store and month instead of doubling every store's volume. Restrict pending status to the final week to model outstanding orders at the cutoff.
+- Randomly partition the fixed item total instead of repeating four basket sizes. Split some multi-unit refunds across dates to exercise return aggregation without changing the quantity limit.
+
+## Task 4
+
+- Generate seed 42 in a temporary directory to avoid stale local CSVs. Use transactional PostgreSQL COPY and reject nonempty targets instead of replacing data.
+- Grant SELECT explicitly on the eight retail tables. A schema-wide grant could expose future application tables. Keep logging permissions separate.
+- Test a fresh reader login and require PostgreSQL error 42501 on a zero-row UPDATE. A connection failure or a read-only transaction would not prove table permissions.
+
 ## Week 1, Task 5 — SQL guard
 
 - Use SQLGlot's PostgreSQL parser and an allowlist of syntax, tables and columns. Keyword matching can misread quoted text and miss operations inside nested queries. Resolve aliases and expand stars before executing only the regenerated SQL. A schema test flags drift so new columns require review.
