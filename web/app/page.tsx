@@ -29,6 +29,7 @@ import examples from "./examples.json";
 
 type Cell = string | number | null | boolean;
 type Result = {
+  run_id?: string;
   question: string;
   status: string;
   answer: string;
@@ -287,6 +288,7 @@ function Answer({
             {" "}
             · {r.model || "Built-in rules"} · {r.tokens} tokens <Clock3 />
             {r.latency_ms} ms
+            {r.run_id && <small className="run-id">Run {r.run_id}</small>}
           </>
         )}
       </footer>
@@ -437,6 +439,10 @@ export default function Home() {
               )}
             </button>
           </form>
+          <small className="privacy">
+            Synthetic data only. Questions and SQL are logged privately for 30 days.
+            Keep personal details and secrets out.
+          </small>
           <div className="chips">
             {examples.map((ex, i) => {
               const Icon = icons[i];

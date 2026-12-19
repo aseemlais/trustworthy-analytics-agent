@@ -616,3 +616,18 @@ dialog p {
     text-overflow: ellipsis;
   }
 }
+.privacy {
+  display: block;
+  max-width: min(92%, 680px);
+  margin: 15px auto 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #52617a;
+}
+footer {
+  flex-wrap: wrap;
+}
+.run-id {
+  overflow-wrap: anywhere;
+  user-select: all;
+}

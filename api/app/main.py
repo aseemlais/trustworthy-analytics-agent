@@ -1,14 +1,18 @@
+import hashlib
 import logging
 import os
+import re
+import secrets
 from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
 from threading import Lock
 from time import monotonic
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from app import diagnostics
 from app.agent import Run, ask
 from app.metrics import metric_sql
 from app.sql_guard import execute_sql
@@ -49,6 +53,9 @@ async def lifespan(app):
         logging.getLogger("uvicorn.error").info(
             "Retail reader check %s", check_reader()
         )
+        logging.getLogger("uvicorn.error").info(
+            "Private writer check %s", diagnostics.check_writer()
+        )
     yield
 
 
@@ -88,20 +95,57 @@ def check_rate(host: str):
         hits.append(now)
 
 
+COOKIE = "retail_browser"
+
+
+def browser_key(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
 @app.post("/ask")
-def ask_endpoint(body: Question, request: Request) -> Run:
+def ask_endpoint(body: Question, request: Request, response: Response) -> Run:
     check_rate(request.client.host if request.client else "unknown")
-    run = ask(body.question)
+    browser = request.cookies.get(COOKIE, "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", browser):
+        browser = secrets.token_urlsafe(32)
+        response.set_cookie(
+            COOKIE,
+            browser,
+            max_age=30 * 86400,
+            httponly=True,
+            secure=os.getenv("RENDER") == "true" or request.url.scheme == "https",
+            samesite="strict",
+        )
+    owner = browser_key(browser)
+    trace = diagnostics.Trace()
+    token = diagnostics.current.set(trace)
+    try:
+        run = ask(body.question)
+    finally:
+        diagnostics.current.reset(token)
+    saved = diagnostics.save(run, body.question, owner, trace)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Run-Storage"] = "stored" if saved else "memory"
     with _lock:
-        _runs[run.run_id] = run
+        _runs[run.run_id] = (owner, run, monotonic())
         if len(_runs) > 50:
             _runs.popitem(last=False)
     return run
 
 
 @app.get("/runs/{run_id}")
-def get_run(run_id: str) -> Run:
-    with _lock:
-        if run_id not in _runs:
-            raise HTTPException(404, "Run not found")
-        return _runs[run_id]
+def get_run(run_id: str, request: Request, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    browser = request.cookies.get(COOKIE, "")
+    if re.fullmatch(r"[A-Za-z0-9_-]{43}", browser) and re.fullmatch(
+        r"[a-f0-9-]{36}", run_id
+    ):
+        owner = browser_key(browser)
+        with _lock:
+            cached = _runs.get(run_id)
+            if cached and cached[0] == owner and monotonic() - cached[2] < 86400:
+                return cached[1]
+        summary = diagnostics.summary(run_id, owner)
+        if summary:
+            return summary
+    raise HTTPException(404, "Run not found")

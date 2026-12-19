@@ -11,6 +11,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, Field
 
+from app.diagnostics import record
 from app.sql_guard import COLUMNS
 
 
@@ -82,6 +83,7 @@ If previous_sql is supplied, it failed validation or execution. Correct it."""
     with _lock:
         if key in _cache:
             _cache.move_to_end(key)
+            record("provider", "cache_hit")
             return _cache[key], 0
     payload = {
         "model": model,
@@ -110,14 +112,18 @@ If previous_sql is supplied, it failed validation or execution. Correct it."""
         except httpx.HTTPStatusError as exc:
             report_error(exc.response)
             code = exc.response.status_code
+            record("provider", f"provider_http_{code}")
             if code != 429 and code < 500:
                 raise ModelUnavailable from exc
         except httpx.RequestError as exc:
+            record("provider", "provider_network")
             logger.warning("Groq network failure (%s)", type(exc).__name__)
         except (ValueError, KeyError, IndexError, TypeError) as exc:
+            record("provider", "provider_format")
             logger.warning("Groq response did not match the expected JSON plan")
             raise ModelUnavailable from exc
         else:
+            record("provider")
             logger.info("model=%s tokens=%s", model, tokens)
             with _lock:
                 _cache[key] = result
@@ -126,4 +132,5 @@ If previous_sql is supplied, it failed validation or execution. Correct it."""
             return result, tokens
         if attempt < 2:
             time.sleep(0.5 * 2**attempt)
+            record("backoff", retry=True)
     raise ModelUnavailable

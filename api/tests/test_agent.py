@@ -9,6 +9,7 @@ from app import llm, main, sql_guard
 
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.delenv("APP_DATABASE_URL", raising=False)
     monkeypatch.setenv("GROQ_API_KEY", "test")
     monkeypatch.setenv("GROQ_MODEL", "fake")
     monkeypatch.setattr(
@@ -154,3 +155,16 @@ def test_catalog_and_safe_log(monkeypatch, caplog):
         llm.list_models()
     assert "401 (invalid_api_key)" in caplog.text
     assert "private-key" not in caplog.text
+
+
+def test_private_lookup_and_writer_outage(client, monkeypatch, caplog):
+    monkeypatch.setenv("APP_DATABASE_URL", "postgresql://owner:hidden@localhost/db")
+    result = client.post("/ask", json={"question": "Sales?"})
+    assert result.headers["X-Run-Storage"] == "memory"
+    assert "hidden" not in caplog.text
+    path = "/runs/" + result.json()["run_id"]
+    assert client.get(path).json() == result.json()
+    client.cookies.clear()
+    assert client.get(path).status_code == 404
+    ask(client, "Sales?")
+    assert client.get(path).status_code == 404

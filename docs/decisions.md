@@ -55,3 +55,10 @@
 ## Reader diagnostics
 
 Render runs a read-only sales-by-region check at startup. The process health endpoint remains independent of database availability. Log only the row count or an error category because raw database exceptions can contain credentials. Allow 15 seconds for a sleeping database to connect while keeping the five-second SQL timeout.
+
+## Task 9 — Private diagnostics
+
+- Store run metadata and ordered steps in a single transaction. Keep rows and answers transient to limit exposure. A writer outage leaves the answer available and sets X-Run-Storage to memory.
+- Use a separate app_writer login with column-level inserts and two fixed SQL functions. Grant no table reads to the writer. A random HttpOnly browser cookie binds lookup to the originating browser because the demo has no accounts. The owner inspects diagnostics in Neon.
+- Expire runs on startup and writes, cascading to steps and reviews. This avoids a paid scheduler. A sleeping service may physically retain expired records until it wakes. Summary lookup always applies the age limit.
+- Agent timings exclude storage and HTTP overhead for comparability with evaluation. Offline evaluation stays outside public request logging.

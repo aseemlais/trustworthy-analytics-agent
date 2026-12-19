@@ -9,7 +9,7 @@ import psycopg
 import yaml
 from pydantic import BaseModel, Field
 
-from app import llm, sql_guard
+from app import diagnostics, llm, sql_guard
 from app.metrics import metric_sql
 
 DEFINITIONS = yaml.safe_load(Path(__file__).with_name("definitions.yaml").read_text())
@@ -85,12 +85,16 @@ def _process(question: str, run: Run) -> str:
     if "last month" in question.lower():
         run.assumptions.append(f"Last month means {DEFINITIONS['last_month']}.")
     local = metric_sql(question)
+    diagnostics.record("route", "local" if local else "groq")
     if not local:
         run.model = os.getenv("GROQ_MODEL")
         if not run.model or not os.getenv("GROQ_API_KEY"):
+            diagnostics.record("provider", "provider_config")
             return "unavailable"
     previous = ""
-    for _ in range(3):
+    for attempt in range(3):
+        if attempt:
+            diagnostics.record("repair", retry=True)
         candidate = local
         if not local:
             plan, used = llm.plan(run.model, question, DEFINITIONS, previous)
@@ -100,14 +104,27 @@ def _process(question: str, run: Run) -> str:
             candidate = plan.sql
         try:
             guarded = sql_guard.validate_sql(candidate)
+            diagnostics.record("guard")
+            if (trace := diagnostics.current.get()) is not None:
+                trace.sql = guarded
             run.rows = sql_guard.execute_sql(candidate)
-        except (sql_guard.UnsafeQuery, psycopg.ProgrammingError, psycopg.DataError):
+        except (
+            sql_guard.UnsafeQuery,
+            psycopg.ProgrammingError,
+            psycopg.DataError,
+        ) as exc:
+            if isinstance(exc, sql_guard.UnsafeQuery):
+                diagnostics.record("guard", "invalid_sql")
+            else:
+                diagnostics.record("database", "query_error")
             if local or candidate == previous:
                 return "error"
             previous = candidate
             continue
+        diagnostics.record("database")
         run.sql = guarded
         summarize(run)
+        diagnostics.record("summarize")
         return "ok"
     return "error"
 
@@ -118,9 +135,15 @@ def ask(question: str) -> Run:
     try:
         run.status = _process(question, run)
     except TimeoutError:
+        diagnostics.record("database", "database_timeout")
         run.status = "timeout"
-    except (llm.ModelUnavailable, PermissionError, KeyError, psycopg.Error):
+    except llm.ModelUnavailable:
         run.status = "unavailable"
+    except (PermissionError, KeyError, psycopg.Error):
+        diagnostics.record("database", "database_unavailable")
+        run.status = "unavailable"
+    if run.status in {"unsafe", "ambiguous", "out_of_scope"}:
+        diagnostics.record("classify", run.status)
     if run.status != "ok":
         run.answer = MESSAGES[run.status]
         if run.status == "unavailable" and not run.model and metric_sql(question):
