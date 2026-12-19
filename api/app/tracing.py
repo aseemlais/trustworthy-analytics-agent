@@ -33,11 +33,15 @@ STAGES = {
 NORMAL = {"ok", "local", "groq", "cache_hit", "ambiguous", "unsafe", "out_of_scope"}
 ERRORS = {
     "provider_config",
+    "provider_timeout",
+    "provider_budget",
+    "request_timeout",
     "provider_network",
     "provider_format",
     "invalid_sql",
     "query_error",
     "database_timeout",
+    "database_connect_timeout",
     "database_unavailable",
     "unavailable",
     "error",

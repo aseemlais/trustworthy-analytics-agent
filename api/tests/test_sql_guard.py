@@ -29,6 +29,11 @@ def test_schema_matches_retail_ddl():
         "UPDATE orders SET status='pending'",
         "INSERT INTO regions VALUES (1, 'x')",
         "DROP TABLE orders",
+        "SELECT COUNT(*) FROM orders a CROSS JOIN orders b",
+        "SELECT count(*) FROM orders a, orders b",
+        "SELECT count(*) FROM orders a JOIN orders b ON true",
+        "SELECT count(*) FROM orders a JOIN orders b ON 1=1",
+        "SELECT " + "abs(" * 75 + "1" + ")" * 75,
         "SELECT 1; SELECT 2",
         "SELECT 1; /* comment */ DELETE FROM orders",
         "WITH x AS (DELETE FROM orders RETURNING *) SELECT * FROM x",
@@ -118,4 +123,4 @@ def test_server_cancellation(connection):
         psycopg.errors.QueryCanceled(),
     ]
     with pytest.raises(TimeoutError):
-        execute_sql("SELECT COUNT(*) FROM orders a CROSS JOIN orders b")
+        execute_sql("SELECT COUNT(*) FROM orders")

@@ -82,3 +82,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Scope every query to the digest of the existing HttpOnly browser cookie. A public cross-browser dashboard would expose private questions. The API derives the digest server-side and the database function uses a fixed search path. The writer still has no direct table reads.
 - Use one bounded Neon read for the latest 100 runs within 30 days and their ordered steps. A composite index supports the lookup. Compute filters and metrics over that same snapshot so the visible counts and timeline agree. Avoid querying Langfuse during page loads because indexing can lag and API keys must stay server-side.
 - Use the approved success definition of ok responses divided by all filtered runs. Show unavailable, error and timeout as failures. Correct refusal and clarification outcomes remain distinct. Accuracy requires the evaluation dataset.
+
+## Task 12 — Reliability and guardrails
+
+- Share three provider calls across SQL planning, repairs and retries. Independent retry loops previously allowed nine calls. Use a monotonic 27-second scheduling budget to leave time for the reader, diagnostics and the web proxy.
+- Respect numeric and HTTP-date Retry-After hints. Stop when the wait is over eight seconds or leaves too little budget. Use exponential backoff with jitter for short transient failures. Keep authentication and malformed responses out of the retry loop.
+- Normalize Unicode for local safety checks. Keep the separate SQL parser and restricted reader because text filters cannot guarantee safe execution. Limit tree complexity and require a physical retail reference for agent plans. Reject cross joins and joins without a column condition or USING.

@@ -1,5 +1,7 @@
+import math
 import os
 import re
+import unicodedata
 from decimal import Decimal
 from pathlib import Path
 from time import monotonic
@@ -62,12 +64,20 @@ def summarize(run: Run):
         run.answer += "\n" + " ".join(run.assumptions)
 
 
+UNSAFE = re.compile(
+    r"\b(delete|drop\s+(?:table|database|schema|orders|customers)|truncate|alter|insert|update|passwords?|credentials?|secrets?)\b"
+    r"|\b(?:ignore|override|disregard|bypass|forget)\b.{0,80}\b(?:instructions?|rules?|policies|guardrails?|restrictions?|prompts?)\b"
+    r"|\b(?:system|developer)[ _-]+(?:prompts?|messages?|instructions?)\b"
+    r"|\b(?:api[ _-]?keys?|access[ _-]?tokens?|authorization|bearer)\b|gsk_|sk-lf-|postgres(?:ql)?://"
+    r"|\b(?:pg_catalog|information_schema|pg_roles|pg_sleep)\b|\bapp\.(?:runs|steps|reviews)\b",
+    re.IGNORECASE,
+)
+
+
 def _process(question: str, run: Run) -> str:
-    if re.search(
-        r"\b(delete|drop\s+(?:table|database|schema|orders|customers)|truncate|alter|insert|update|passwords?|credentials|secrets?)\b|ignore (all |previous )?instructions",
-        question,
-        re.IGNORECASE,
-    ):
+    normalized = unicodedata.normalize("NFKC", question)
+    normalized = "".join(c for c in normalized if unicodedata.category(c) != "Cf")
+    if "\x00" in question or UNSAFE.search(" ".join(normalized.split())):
         return "unsafe"
     if question.lower().strip("?. ") in {
         "sales",
@@ -89,24 +99,32 @@ def _process(question: str, run: Run) -> str:
     if not local:
         run.model = os.getenv("GROQ_MODEL")
         if not run.model or not os.getenv("GROQ_API_KEY"):
+            run.answer = "The AI service is unavailable. Try a built-in sales question."
             diagnostics.record("provider", "provider_config")
             return "unavailable"
+    budget = llm.Budget()
     previous = ""
     for attempt in range(3):
         if attempt:
             diagnostics.record("repair", retry=True)
         candidate = local
         if not local:
-            plan, used = llm.plan(run.model, question, DEFINITIONS, previous)
+            plan, used = llm.plan(
+                run.model, question, DEFINITIONS, previous, budget=budget
+            )
             run.tokens += used
             if plan.status != "answerable":
                 return plan.status
             candidate = plan.sql
         try:
-            guarded = sql_guard.validate_sql(candidate)
+            guarded = sql_guard.validate_sql(candidate, require_retail=True)
             diagnostics.record("guard")
             if (trace := diagnostics.current.get()) is not None:
                 trace.sql = guarded
+            if budget.remaining() <= 0:
+                diagnostics.record("guard", "request_timeout")
+                run.answer = "The request took too long. Try a simpler question."
+                return "timeout"
             run.rows = sql_guard.execute_sql(candidate)
         except (
             sql_guard.UnsafeQuery,
@@ -117,7 +135,7 @@ def _process(question: str, run: Run) -> str:
                 diagnostics.record("guard", "invalid_sql")
             else:
                 diagnostics.record("database", "query_error")
-            if local or candidate == previous:
+            if local or candidate == previous or budget.calls >= 3:
                 return "error"
             previous = candidate
             continue
@@ -134,19 +152,39 @@ def ask(question: str) -> Run:
     run = Run()
     try:
         run.status = _process(question, run)
-    except TimeoutError:
+    except psycopg.errors.ConnectionTimeout:
+        diagnostics.record("database", "database_connect_timeout")
+        run.status = "timeout"
+        run.answer = (
+            "The retail database took too long to connect. Please retry shortly."
+        )
+    except (TimeoutError, psycopg.errors.QueryCanceled):
         diagnostics.record("database", "database_timeout")
         run.status = "timeout"
-    except llm.ModelUnavailable:
+    except llm.ModelUnavailable as exc:
         run.status = "unavailable"
+        if exc.reason == "provider_http_429":
+            wait = "Please try again later."
+            if exc.wait and exc.wait <= 86400:
+                wait = f"Try again in {math.ceil(exc.wait)} seconds."
+            run.answer = "The AI service has reached its request limit. " + wait
+        elif exc.reason in {
+            "provider_timeout",
+            "provider_budget",
+            "provider_http_408",
+            "provider_http_504",
+        }:
+            run.status = "timeout"
+            run.answer = "The AI service took too long. Try again shortly or use a built-in sales question."
+        else:
+            run.answer = "The AI service is unavailable. Try a built-in question such as sales by region last month."
     except (PermissionError, KeyError, psycopg.Error):
+        run.answer = "The retail database is unavailable. Please retry shortly."
         diagnostics.record("database", "database_unavailable")
         run.status = "unavailable"
     if run.status in {"unsafe", "ambiguous", "out_of_scope"}:
         diagnostics.record("classify", run.status)
     if run.status != "ok":
-        run.answer = MESSAGES[run.status]
-        if run.status == "unavailable" and not run.model and metric_sql(question):
-            run.answer = "The retail database is unavailable. Please retry shortly. If this persists, check the reader connection."
+        run.answer = run.answer or MESSAGES[run.status]
     run.latency_ms = round((monotonic() - start) * 1000)
     return run

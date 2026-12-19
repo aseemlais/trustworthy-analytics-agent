@@ -58,6 +58,18 @@ def test_retail_reader(monkeypatch):
                 password=admin_pw,
                 autocommit=True,
             ) as admin:
+                from app.sql_guard import execute_sql
+
+                monkeypatch.setenv(
+                    "RETAIL_READER_DATABASE_URL",
+                    f"host={tmp} dbname=postgres user={READER} password={password}",
+                )
+                # A deterministic wait in the disposable cluster exercises server cancellation.
+                with admin.transaction():
+                    admin.execute("LOCK TABLE public.orders IN ACCESS EXCLUSIVE MODE")
+                    with pytest.raises(TimeoutError):
+                        execute_sql("SELECT count(*) AS n FROM orders")
+                assert execute_sql("SELECT count(*) AS n FROM orders") == [{"n": 50000}]
                 check_diagnostics(admin, tmp, monkeypatch)
         finally:
             subprocess.run([*ctl, "stop"], check=True)

@@ -64,6 +64,14 @@ const normal = new Set([
 const hints: Record<string, string> = {
   provider_http_429:
     "The model provider rate-limited this request. Wait before retrying.",
+  provider_timeout: "The AI service timed out. Try again shortly.",
+  provider_budget:
+    "The request ran out of time for another model call. Try a simpler question.",
+  request_timeout: "The request ran out of time before the query could start.",
+  provider_http_408: "The model request timed out. Try again shortly.",
+  provider_http_504: "The model gateway timed out. Try again shortly.",
+  database_connect_timeout:
+    "The retail database took too long to connect. Retry after it wakes up.",
   provider_config: "Check the model configuration on Render.",
   provider_network: "The API could not reach the model provider.",
   database_timeout: "The query exceeded its time limit. Try a shorter period.",

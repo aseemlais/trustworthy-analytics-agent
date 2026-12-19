@@ -107,7 +107,21 @@ class UnsafeQuery(ValueError):
 
 
 def _check_tree(query: exp.Select) -> None:
-    for node in query.walk():
+    joins = 0
+    for index, node in enumerate(query.walk()):
+        if index >= 1200 or node.depth > 64:
+            raise UnsafeQuery("Query complexity limit exceeded")
+        if isinstance(node, exp.Join):
+            joins += 1
+            condition = node.args.get("on")
+            if (
+                joins > 12
+                or node.kind == "CROSS"
+                or not (
+                    node.args.get("using") or (condition and condition.find(exp.Column))
+                )
+            ):
+                raise UnsafeQuery("Use bounded, conditional joins")
         if node.key not in ALLOWED:
             raise UnsafeQuery(f"Unsupported SQL operation: {node.key}")
         # PostgreSQL truncates longer identifiers, potentially merging aliases.
@@ -151,7 +165,7 @@ def _check_tree(query: exp.Select) -> None:
             raise UnsafeQuery("Expected an integer row bound")
 
 
-def validate_sql(sql: str) -> str:
+def validate_sql(sql: str, *, require_retail: bool = False) -> str:
     """Return the only SQL text that may be passed to the reader connection."""
     if not isinstance(sql, str) or len(sql) > 16000 or "\x00" in sql:
         raise UnsafeQuery("Invalid SQL input")
@@ -166,13 +180,17 @@ def validate_sql(sql: str) -> str:
         # dict_row would silently overwrite duplicate output names.
         if len(set(query.named_selects)) != len(query.expressions):
             raise UnsafeQuery("Use distinct output aliases")
+        reads_retail = False
         for scope in traverse_scope(query):
             # A CTE or derived table resolves to a Scope, not a physical table.
             for _, source in scope.selected_sources.values():
                 if isinstance(source, exp.Table):
                     if source.name not in SCHEMA:
                         raise UnsafeQuery("Unknown retail table")
+                    reads_retail = True
                     source.set("db", exp.to_identifier("public", quoted=True))
+        if require_retail and not reads_retail:
+            raise UnsafeQuery("A retail answer must read a retail table")
         limit = query.args.get("limit")
         if limit is None or int(limit.expression.this) > MAX_ROWS:
             query.limit(MAX_ROWS, copy=False)
@@ -195,7 +213,7 @@ def execute_sql(sql: str) -> list[dict]:
         raise KeyError("RETAIL_READER_DATABASE_URL")
     with psycopg.connect(
         url,
-        connect_timeout=15,
+        connect_timeout=8,
         row_factory=dict_row,
     ) as conn:
         conn.read_only = True
