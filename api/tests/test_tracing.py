@@ -174,3 +174,25 @@ def test_diagnosis_only_logs_key_names(cloud, monkeypatch, caplog):
     assert "LANGFUSE_PUBLIC_KEY" not in caplog.text
     assert "invalid-private" not in caplog.text
     cloud.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ({"success": True}, "accepted"),
+        ({}, "accepted"),
+        ({"partialSuccess": {"rejectedSpans": "1"}}, "partial"),
+        ({"error": "private"}, "rejected"),
+    ],
+)
+def test_json_acknowledgements(cloud, body, expected):
+    cloud.return_value = httpx.Response(200, json=body)
+    assert tracing.send(*tracing.config(), Run(), Trace()) == expected
+
+
+def test_probe_errors_log_only_stage_and_category(cloud, monkeypatch, caplog):
+    monkeypatch.setattr(sql_guard, "execute_sql", lambda sql: [{"region": "private"}])
+    cloud.side_effect = httpx.ReadTimeout("private")
+    tracing.verify()
+    assert "stage=upload category=ReadTimeout" in caplog.text
+    assert "private" not in caplog.text

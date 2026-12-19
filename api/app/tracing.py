@@ -8,6 +8,7 @@ import time
 from uuid import UUID
 
 import httpx
+from google.protobuf.message import DecodeError
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
     ExportTraceServiceRequest,
     ExportTraceServiceResponse,
@@ -153,12 +154,31 @@ def send(base, auth, run, trace, probe=False):
         auth=auth,
         headers={"Content-Type": "application/x-protobuf"},
         content=payload(run, trace, probe),
-        timeout=4,
+        timeout=12 if probe else 4,
         follow_redirects=False,
     )
-    if response.status_code != 200:
+    if not response.is_success:
         return f"http_{response.status_code}"
-    reply = ExportTraceServiceResponse.FromString(response.content)
+    # Some OTLP gateways acknowledge a binary request with JSON.
+    if response.content.lstrip().startswith(b"{"):
+        try:
+            data = response.json()
+            if data.get("error") or data.get("success") is False:
+                return "rejected"
+            partial = data.get("partialSuccess", data.get("partial_success", {}))
+            if int(partial.get("rejectedSpans", partial.get("rejected_spans", 0))):
+                return "partial"
+            return (
+                "accepted"
+                if not data or data.get("success") is True or partial
+                else "unrecognized"
+            )
+        except (ValueError, AttributeError, TypeError):
+            return "unrecognized"
+    try:
+        reply = ExportTraceServiceResponse.FromString(response.content)
+    except DecodeError:
+        return "unrecognized"
     return "partial" if reply.partial_success.rejected_spans else "accepted"
 
 
@@ -178,6 +198,7 @@ def verify():
     settings = config(diagnose=True)
     if not settings:
         return
+    stage = "agent"
     try:
         base, auth = settings
         run, trace = run_agent("What were sales by region last month?")
@@ -185,10 +206,12 @@ def verify():
             logger.warning("Langfuse probe skipped because the reader failed")
             return
         trace_id = UUID(run.run_id).hex
+        stage = "upload"
         result = send(base, auth, run, trace, True)
         logger.info("Langfuse probe %s trace=%s", result, trace_id)
-        if result != "accepted":
+        if result not in {"accepted", "unrecognized"}:
             return
+        stage = "readback"
         expected = {"route", "guard", "database", "summarize"}
         for delay in (3, 7, 15):
             time.sleep(delay)
@@ -204,6 +227,10 @@ def verify():
                 if data.get("id") == trace_id and expected <= names:
                     logger.info("Langfuse verified trace=%s", trace_id)
                     return
-        logger.warning("Langfuse readback unconfirmed")
-    except Exception:  # noqa: BLE001 - isolate telemetry without logging sensitive errors
-        logger.warning("Langfuse verification failed")
+        logger.warning("Langfuse readback unconfirmed HTTP %s", response.status_code)
+    except Exception as exc:  # noqa: BLE001 - omit exception text and credentials
+        logger.warning(
+            "Langfuse verification failed stage=%s category=%s",
+            stage,
+            type(exc).__name__,
+        )
