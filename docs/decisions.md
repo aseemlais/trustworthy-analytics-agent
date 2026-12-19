@@ -62,3 +62,5 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Use a separate app_writer login with column-level inserts and two fixed SQL functions. Grant no table reads to the writer. A random HttpOnly browser cookie binds lookup to the originating browser because the demo has no accounts. The owner inspects diagnostics in Neon.
 - Expire runs on startup and writes, cascading to steps and reviews. This avoids a paid scheduler. A sleeping service may physically retain expired records until it wakes. Summary lookup always applies the age limit.
 - Agent timings exclude storage and HTTP overhead for comparability with evaluation. Offline evaluation stays outside public request logging.
+
+- Apply the writer timeout inside its transaction for compatibility with hosted proxies. Startup reports only allowlisted failure categories or SQLSTATE, never the connection error text.

@@ -46,12 +46,18 @@ def connect():
     params = psycopg.conninfo.conninfo_to_dict(url)
     if params.get("user") != "app_writer":
         raise ValueError("Expected app_writer")
-    return psycopg.connect(
+    db = psycopg.connect(
         url,
-        connect_timeout=3,
-        options="-c statement_timeout=3000",
+        connect_timeout=6,
         row_factory=dict_row,
     )
+    try:
+        # Neon proxies may reject PostgreSQL startup options.
+        db.execute("SET LOCAL statement_timeout = '3s'")
+        return db
+    except psycopg.Error:
+        db.close()
+        raise
 
 
 def save(run, question, browser_hash, trace):
@@ -142,4 +148,18 @@ def check_writer():
                     return "lookup_failed"
         return "ok"
     except (ValueError, psycopg.Error) as exc:
-        return type(exc).__name__
+        for needle, code in (
+            ("password", "authentication"),
+            ("authentication", "authentication"),
+            ("timeout", "timeout"),
+            ("channel binding", "binding"),
+            ("ssl", "tls"),
+            ("resolve", "hostname"),
+            ("translate", "hostname"),
+            ("permission denied", "permissions"),
+            ("endpoint", "endpoint"),
+            ("unsupported", "unsupported"),
+        ):
+            if needle in str(exc).lower():
+                return code
+        return getattr(exc, "sqlstate", None) or type(exc).__name__
