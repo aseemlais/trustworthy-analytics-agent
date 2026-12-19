@@ -147,3 +147,30 @@ def test_probe_requires_readback(cloud, monkeypatch, caplog):
     with caplog.at_level("INFO", logger="uvicorn.error"):
         tracing.verify()
     assert "Langfuse verified" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "base",
+    [
+        "cloud.langfuse.com",
+        'LANGFUSE_BASE_URL="https://cloud.langfuse.com/"',
+        "https://cloud.langfuse.com/project/example/settings",
+    ],
+)
+def test_pasted_settings(cloud, monkeypatch, base):
+    monkeypatch.setenv("LANGFUSE_BASE_URL", base)
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "LANGFUSE_SECRET_KEY='sk-lf-test'")
+    assert tracing.config() == (
+        "https://cloud.langfuse.com",
+        ("pk-lf-test", "sk-lf-test"),
+    )
+
+
+def test_diagnosis_only_logs_key_names(cloud, monkeypatch, caplog):
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "invalid-private")
+    with caplog.at_level("INFO", logger="uvicorn.error"):
+        tracing.verify()
+    assert "LANGFUSE_SECRET_KEY" in caplog.text
+    assert "LANGFUSE_PUBLIC_KEY" not in caplog.text
+    assert "invalid-private" not in caplog.text
+    cloud.assert_not_called()

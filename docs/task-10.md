@@ -30,7 +30,7 @@ One OpenTelemetry batch is sent after each enabled API response. Durations use t
 
 ## Troubleshooting
 
-- Disabled or incomplete means an environment value is missing, malformed or uses an unsupported host. Check the deployed Render service.
+- “Langfuse disabled, check” lists the missing or malformed variable names. Check these settings on the deployed Render service.
 - HTTP 401 or 403 means check the project, key pair, region and permissions. HTTP 429 means check quota before retrying.
 - Readback unconfirmed means check the trace ID in Langfuse after indexing. The startup check makes three bounded attempts.
 - To disable tracing, remove LANGFUSE_BASE_URL and redeploy. Revoke the pair in Langfuse if it was exposed.

@@ -44,13 +44,39 @@ ERRORS = {
 }
 
 
-def config():
-    base = os.getenv("LANGFUSE_BASE_URL", "").strip().rstrip("/")
-    public = os.getenv("LANGFUSE_PUBLIC_KEY", "").strip()
-    secret = os.getenv("LANGFUSE_SECRET_KEY", "").strip()
-    if base in HOSTS and public.startswith("pk-lf-") and secret.startswith("sk-lf-"):
-        return base, (public, secret)
-    return None
+def setting(name):
+    value = os.getenv(name, "").strip()
+    value = value.removeprefix(name + "=").strip()
+    if value[:1] in ('"', "'") and value.endswith(value[0]):
+        value = value[1:-1].strip()
+    return value
+
+
+def config(*, diagnose=False):
+    base = setting("LANGFUSE_BASE_URL").rstrip("/")
+    public = setting("LANGFUSE_PUBLIC_KEY")
+    secret = setting("LANGFUSE_SECRET_KEY")
+    # Always send to a literal HTTPS origin, even for pasted dashboard links.
+    origin = next(
+        (
+            host
+            for host in HOSTS
+            if base in {host, host[8:]} or base.startswith(host + "/")
+        ),
+        None,
+    )
+    invalid = []
+    if not origin:
+        invalid.append("LANGFUSE_BASE_URL")
+    if not public.startswith("pk-lf-"):
+        invalid.append("LANGFUSE_PUBLIC_KEY")
+    if not secret.startswith("sk-lf-"):
+        invalid.append("LANGFUSE_SECRET_KEY")
+    if invalid:
+        if diagnose:
+            logger.info("Langfuse disabled, check %s", ", ".join(invalid))
+        return None
+    return origin, (public, secret)
 
 
 def run_agent(question):
@@ -149,9 +175,8 @@ def export(run, trace):
 
 def verify():
     """Only the synthetic startup request is read back, never a visitor trace."""
-    settings = config()
+    settings = config(diagnose=True)
     if not settings:
-        logger.info("Langfuse disabled or incomplete")
         return
     try:
         base, auth = settings
