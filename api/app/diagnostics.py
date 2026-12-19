@@ -5,7 +5,7 @@ import os
 import re
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from time import monotonic
+from time import monotonic, time_ns
 from uuid import UUID
 
 import psycopg
@@ -22,6 +22,7 @@ SENSITIVE = re.compile(
 class Trace:
     steps: list = field(default_factory=list)
     retries: int = 0
+    started_ns: int = field(default_factory=time_ns)
     start: float = field(default_factory=monotonic)
     sql: str | None = None
 

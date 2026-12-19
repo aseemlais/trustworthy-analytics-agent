@@ -1,0 +1,184 @@
+"""Send only allowlisted operational metadata to Langfuse via OTLP/HTTP."""
+
+import logging
+import os
+import re
+import secrets
+import time
+from uuid import UUID
+
+import httpx
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
+    ExportTraceServiceRequest,
+    ExportTraceServiceResponse,
+)
+from opentelemetry.proto.trace.v1.trace_pb2 import Span, Status
+
+from app import diagnostics
+from app.agent import Run, ask
+
+logger = logging.getLogger("uvicorn.error")
+HOSTS = {"https://cloud.langfuse.com", "https://us.cloud.langfuse.com"}
+STAGES = {
+    "route",
+    "classify",
+    "provider",
+    "repair",
+    "backoff",
+    "guard",
+    "database",
+    "summarize",
+}
+NORMAL = {"ok", "local", "groq", "cache_hit", "ambiguous", "unsafe", "out_of_scope"}
+ERRORS = {
+    "provider_config",
+    "provider_network",
+    "provider_format",
+    "invalid_sql",
+    "query_error",
+    "database_timeout",
+    "database_unavailable",
+    "unavailable",
+    "error",
+    "timeout",
+}
+
+
+def config():
+    base = os.getenv("LANGFUSE_BASE_URL", "").strip().rstrip("/")
+    public = os.getenv("LANGFUSE_PUBLIC_KEY", "").strip()
+    secret = os.getenv("LANGFUSE_SECRET_KEY", "").strip()
+    if base in HOSTS and public.startswith("pk-lf-") and secret.startswith("sk-lf-"):
+        return base, (public, secret)
+    return None
+
+
+def run_agent(question):
+    trace = diagnostics.Trace()
+    token = diagnostics.current.set(trace)
+    try:
+        return ask(question), trace
+    finally:
+        diagnostics.current.reset(token)
+
+
+def attribute(span, name, value):
+    span.attributes.add(key=name).value.string_value = str(value)
+
+
+def outcome(span, value):
+    if value not in NORMAL:
+        span.status.code = Status.STATUS_CODE_ERROR
+        if value not in ERRORS and not re.fullmatch(
+            r"provider_http_[1-5][0-9]{2}", value
+        ):
+            value = "unknown"
+    attribute(span, "langfuse.observation.metadata.outcome", value)
+
+
+def payload(run: Run, trace: diagnostics.Trace, probe=False):
+    """Build a new message. Never serialize a Run, Trace, request or exception."""
+    batch = ExportTraceServiceRequest()
+    resource = batch.resource_spans.add()
+    attribute(resource.resource, "service.name", "trustworthy-retail")
+    scope = resource.scope_spans.add()
+    scope.scope.name = "trustworthy.agent"
+    name = "retail.probe" if probe else "retail.ask"
+    cursor = trace.started_ns
+    root = scope.spans.add(
+        trace_id=UUID(run.run_id).bytes,
+        span_id=secrets.token_bytes(8),
+        name=name,
+        kind=Span.SPAN_KIND_INTERNAL,
+        start_time_unix_nano=cursor,
+    )
+    attribute(root, "langfuse.trace.name", name)
+    attribute(root, "langfuse.trace.metadata.run_id", run.run_id)
+    attribute(root, "langfuse.trace.metadata.tokens", run.tokens)
+    attribute(root, "langfuse.trace.metadata.retries", trace.retries)
+    attribute(root, "langfuse.trace.metadata.latency_ms", run.latency_ms)
+    if (
+        run.model
+        and re.fullmatch(r"[a-zA-Z0-9./_-]{1,100}", run.model)
+        and not diagnostics.SENSITIVE.search(run.model)
+    ):
+        attribute(root, "langfuse.trace.metadata.model", run.model)
+    outcome(root, run.status)
+    for stage, ms, result in trace.steps:
+        end = cursor + ms * 1_000_000
+        child = scope.spans.add(
+            trace_id=root.trace_id,
+            span_id=secrets.token_bytes(8),
+            parent_span_id=root.span_id,
+            name=stage if stage in STAGES else "unknown",
+            kind=Span.SPAN_KIND_INTERNAL,
+            start_time_unix_nano=cursor,
+            end_time_unix_nano=end,
+        )
+        outcome(child, result)
+        cursor = end
+    root.end_time_unix_nano = max(cursor, trace.started_ns + run.latency_ms * 1_000_000)
+    return batch.SerializeToString()
+
+
+def send(base, auth, run, trace, probe=False):
+    response = httpx.post(
+        base + "/api/public/otel/v1/traces",
+        auth=auth,
+        headers={"Content-Type": "application/x-protobuf"},
+        content=payload(run, trace, probe),
+        timeout=4,
+        follow_redirects=False,
+    )
+    if response.status_code != 200:
+        return f"http_{response.status_code}"
+    reply = ExportTraceServiceResponse.FromString(response.content)
+    return "partial" if reply.partial_success.rejected_spans else "accepted"
+
+
+def export(run, trace):
+    # Invoked after the HTTP response. Never expose provider bodies or errors.
+    if settings := config():
+        try:
+            result = send(*settings, run, trace)
+            if result != "accepted":
+                logger.warning("Langfuse export %s", result)
+        except Exception:  # noqa: BLE001 - isolate telemetry without logging sensitive errors
+            logger.warning("Langfuse export failed")
+
+
+def verify():
+    """Only the synthetic startup request is read back, never a visitor trace."""
+    settings = config()
+    if not settings:
+        logger.info("Langfuse disabled or incomplete")
+        return
+    try:
+        base, auth = settings
+        run, trace = run_agent("What were sales by region last month?")
+        if run.status != "ok":
+            logger.warning("Langfuse probe skipped because the reader failed")
+            return
+        trace_id = UUID(run.run_id).hex
+        result = send(base, auth, run, trace, True)
+        logger.info("Langfuse probe %s trace=%s", result, trace_id)
+        if result != "accepted":
+            return
+        expected = {"route", "guard", "database", "summarize"}
+        for delay in (3, 7, 15):
+            time.sleep(delay)
+            response = httpx.get(
+                base + "/api/public/traces/" + trace_id,
+                auth=auth,
+                timeout=5,
+                follow_redirects=False,
+            )
+            if response.status_code == 200:
+                data = response.json()
+                names = {item.get("name") for item in data.get("observations", [])}
+                if data.get("id") == trace_id and expected <= names:
+                    logger.info("Langfuse verified trace=%s", trace_id)
+                    return
+        logger.warning("Langfuse readback unconfirmed")
+    except Exception:  # noqa: BLE001 - isolate telemetry without logging sensitive errors
+        logger.warning("Langfuse verification failed")

@@ -5,15 +5,15 @@ import re
 import secrets
 from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
-from threading import Lock
+from threading import Lock, Thread
 from time import monotonic
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import diagnostics
-from app.agent import Run, ask
+from app import diagnostics, tracing
+from app.agent import Run
 from app.metrics import metric_sql
 from app.sql_guard import execute_sql
 
@@ -56,6 +56,7 @@ async def lifespan(app):
         logging.getLogger("uvicorn.error").info(
             "Private writer check %s", diagnostics.check_writer()
         )
+        Thread(target=tracing.verify, daemon=True).start()
     yield
 
 
@@ -103,7 +104,9 @@ def browser_key(value):
 
 
 @app.post("/ask")
-def ask_endpoint(body: Question, request: Request, response: Response) -> Run:
+def ask_endpoint(
+    body: Question, request: Request, response: Response, background: BackgroundTasks
+) -> Run:
     check_rate(request.client.host if request.client else "unknown")
     browser = request.cookies.get(COOKIE, "")
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}", browser):
@@ -117,12 +120,9 @@ def ask_endpoint(body: Question, request: Request, response: Response) -> Run:
             samesite="strict",
         )
     owner = browser_key(browser)
-    trace = diagnostics.Trace()
-    token = diagnostics.current.set(trace)
-    try:
-        run = ask(body.question)
-    finally:
-        diagnostics.current.reset(token)
+    run, trace = tracing.run_agent(body.question)
+    if tracing.config():
+        background.add_task(tracing.export, run, trace)
     saved = diagnostics.save(run, body.question, owner, trace)
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Run-Storage"] = "stored" if saved else "memory"

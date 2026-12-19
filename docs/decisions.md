@@ -64,3 +64,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Agent timings exclude storage and HTTP overhead for comparability with evaluation. Offline evaluation stays outside public request logging.
 
 - Apply the writer timeout inside its transaction for compatibility with hosted proxies. Startup reports only allowlisted failure categories or SQLSTATE, never the connection error text.
+
+## Task 10 — Metadata-only Langfuse traces
+
+- Reuse the agent's existing timing events and send an explicit OTLP protobuf message to the configured Langfuse Cloud origin. Automatic instrumentation risks collecting request content and adds memory overhead on Render Free.
+- Derive the trace ID from the existing run UUID to correlate incidents without exporting visitor identifiers. Send one batch after each response. Prefer dropping a trace on failure over blocking the answer or repeatedly spending the free quota.
+- Confirm delivery with a fixed read-only synthetic startup trace. Read back only that trace and check its stages. A successful HTTP upload alone cannot establish that the trace was indexed.
