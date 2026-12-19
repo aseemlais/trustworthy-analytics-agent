@@ -1,0 +1,373 @@
+.main {
+  --green: #0baf84;
+  --red: #ec6060;
+  --grey: #c9d5e7;
+}
+.scope,
+.head,
+.head > div,
+.legend,
+.tabs,
+.changes,
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scope,
+.head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.scope {
+  margin: 24px 0 16px;
+}
+.tabs {
+  gap: 3px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #e9eef7;
+}
+.tabs button {
+  font-size: 14px;
+  padding: 8px 13px;
+  border-radius: 7px;
+}
+.tabs button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 5px #164b8f20;
+  color: #125bc8;
+}
+.tabs span {
+  font-size: 12px;
+}
+.main .cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.main .cards > div {
+  padding: 17px;
+}
+.main .cards > div > div {
+  font-size: 13px;
+  gap: 7px;
+}
+.main .cards b {
+  font-size: 28px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  margin: 18px 0;
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  min-width: 0;
+  padding: 23px;
+  box-shadow: 0 3px 10px #203b6905;
+}
+.panel h2 {
+  margin-bottom: 9px;
+}
+.legend,
+.changes {
+  font-size: 13px;
+  color: #54637c;
+  flex-wrap: wrap;
+}
+.legend {
+  margin: 17px 0 24px;
+}
+.legend span {
+  gap: 6px;
+}
+.legend span:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--grey);
+}
+.legend span:first-child:before,
+.bar i:first-child {
+  background: var(--green);
+}
+.legend span:nth-child(2):before,
+.bar i:nth-child(2) {
+  background: var(--red);
+}
+.bar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 103px 1fr 46px 65px;
+  gap: 10px;
+  margin-top: 23px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.bar div {
+  display: flex;
+  height: 13px;
+  background: var(--grey);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar b,
+.delta b {
+  text-align: right;
+}
+.changes {
+  margin: 16px 0 6px;
+  padding: 10px;
+  background: #f6f8fc;
+  border-radius: 8px;
+}
+.changes b:first-child {
+  color: #007956;
+}
+.changes b:nth-child(2) {
+  color: #b0313a;
+}
+.delta {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  font-size: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eff2f8;
+}
+.delta span:nth-child(2) {
+  text-align: right;
+  color: #56657e;
+}
+.delta:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.head {
+  margin-bottom: 14px;
+}
+.head h2 {
+  margin: 0;
+}
+.head small {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.main .head select {
+  height: 36px;
+  font-size: 13px;
+}
+.table {
+  overflow: auto;
+  max-height: 450px;
+}
+.table table {
+  font-size: 13px;
+}
+.table th {
+  color: #4c5c76;
+  font-weight: 600;
+  z-index: 1;
+}
+.table td {
+  padding-block: 16px;
+}
+.foot {
+  margin: 18px 0;
+  line-height: 1.6;
+}
+@media (max-width: 1080px) {
+  .main .cards > div {
+    padding: 12px;
+  }
+  .main .cards > div > div {
+    min-height: 41px;
+  }
+  .main .cards b {
+    font-size: 24px;
+  }
+  .grid {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .bar {
+    grid-template-columns: 95px 1fr 40px 60px;
+    gap: 6px;
+  }
+  .panel {
+    padding: 17px;
+  }
+}
+@media (max-width: 880px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .main .cards {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 9px;
+  }
+  .cards > div {
+    grid-column: span 2;
+  }
+  .cards > div:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .legend {
+    margin-bottom: 10px;
+  }
+  .bar {
+    margin-top: 17px;
+  }
+  .main .cards > div > div {
+    font-size: 12px;
+  }
+  .main .cards > div > div span {
+    padding: 5px;
+  }
+}
+@media (max-width: 580px) {
+  .main .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .main .cards > div {
+    grid-column: span 1;
+  }
+  .main .cards > div:nth-child(3) {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .main .cards > div:nth-child(3) b {
+    margin: 0;
+  }
+  .main .cards b {
+    font-size: 21px;
+  }
+  .main .cards p {
+    font-size: 11px;
+  }
+  .main .cards > div > div {
+    min-height: 26px;
+  }
+  .main select,
+  .main button {
+    font-size: 13px;
+  }
+  .tabs {
+    width: 100%;
+    justify-content: space-around;
+  }
+  .tabs button {
+    padding: 7px 5px;
+  }
+  .scope {
+    margin-top: 16px;
+  }
+  .scope p {
+    font-size: 12px;
+  }
+  .legend,
+  .changes {
+    font-size: 11px;
+    gap: 8px;
+  }
+  .bar,
+  .delta {
+    font-size: 12px;
+  }
+  .bar {
+    grid-template-columns: 80px 1fr 33px 47px;
+  }
+  .main .head select {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .head > div {
+    width: 100%;
+    gap: 6px;
+  }
+  .head select {
+    flex: 1;
+  }
+  .panel {
+    padding: 14px;
+  }
+  .grid {
+    margin: 12px 0;
+    gap: 12px;
+  }
+  .main h2 {
+    font-size: 17px;
+  }
+  .main button {
+    white-space: nowrap;
+  }
+  .table td:first-child {
+    position: sticky;
+    left: 0;
+    background: white;
+  }
+  .table th:first-child {
+    left: 0;
+    z-index: 2;
+  }
+}
+@media (max-width: 760px) {
+  .table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    gap: 10px 4px;
+    border-top: 1px solid var(--line);
+    padding: 16px 0;
+  }
+  .table td,
+  .table td:first-child {
+    border: none;
+    padding: 0;
+    position: static;
+    font-size: 12px;
+  }
+  .table td:nth-child(3) {
+    justify-self: end;
+  }
+  .table td:nth-child(4) {
+    grid-column: 1/-1;
+    white-space: normal;
+    font-weight: 600;
+  }
+  .table td:nth-child(n + 5) {
+    color: #43516b;
+  }
+  .table td:nth-child(n + 5):before {
+    display: block;
+    color: #61708b;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .table td:nth-child(5):before {
+    content: "Baseline";
+  }
+  .table td:nth-child(6):before {
+    content: "Latency";
+  }
+  .table td:nth-child(7):before {
+    content: "Tokens";
+  }
+  .delta {
+    grid-template-columns: 1.4fr 0.8fr 1fr;
+    align-items: center;
+  }
+}

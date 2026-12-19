@@ -328,6 +328,9 @@ export default function Dashboard({ initial }: { initial: string }) {
             </span>
             Trustworthy
           </Link>
+          <Link href="/evaluations" className="eval-nav">
+            Evaluations
+          </Link>
           <Link href="/" className={s.ask}>
             <Sparkles size={17} />
             Ask AI

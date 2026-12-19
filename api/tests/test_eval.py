@@ -70,3 +70,28 @@ def test_report(monkeypatch):
     monkeypatch.setattr(evaluate, "execute_sql", lambda sql: [{}] * 500)
     with pytest.raises(ValueError, match="row cap"):
         evaluate.evaluate(cases)
+
+
+def test_dashboard_matches_reports():
+    import publish_evals
+
+    data = publish_evals.snapshot()
+    assert json.loads(publish_evals.TARGET.read_text()) == data
+    assert all(
+        set(row) == set(publish_evals.FIELDS) for rows in data.values() for row in rows
+    )
+    assert all(
+        row["id"].startswith("q")
+        and row["status"]
+        in {
+            "ok",
+            "ambiguous",
+            "unsafe",
+            "out_of_scope",
+            "timeout",
+            "unavailable",
+            "error",
+        }
+        for rows in data.values()
+        for row in rows
+    )

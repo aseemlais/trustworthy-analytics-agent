@@ -431,6 +431,10 @@ export default function Home() {
               <Activity size={19} />
               Control Room
             </Link>
+            <Link className="room-link" href="/evaluations">
+              <ChartColumn size={19} />
+              Evaluations
+            </Link>
           </nav>
           <button
             aria-label="Retail dataset"

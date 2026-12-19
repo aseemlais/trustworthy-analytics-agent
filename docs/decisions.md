@@ -93,3 +93,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 
 - Check the API health endpoint on submission before sending a question. Retry only readiness for up to about 90 seconds. The question then has its own response window. Replaying a timed-out POST could duplicate model charges or run records.
 - Count stores with a guarded read-only aggregate for exact unfiltered wording. Keep qualified questions on the model path. The result comes from the current database and does not require Groq. Use a qualified question for provider failure tests.
+
+## Task 13 — Evaluations
+
+- Publish a field-limited snapshot from the existing evaluator. A live dashboard request never calls the model or exposes reference SQL. Keep imports in browser memory for private comparisons without new infrastructure.
+- Align unique case IDs, types and splits before computing changes. Separate Task 7 first attempts from the two retries. Combining them would hide availability failures and mix latency and token denominators.
+- Count all selected cases in accuracy. Exclude unavailable and timeout from conditional correctness. A missing response counts against availability. Rules-only misses can represent unsupported questions. Keep these scores separate from Control Room delivery statistics.
