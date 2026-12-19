@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { useRef, useState } from "react";
 import {
+  Activity,
   Sparkles,
   History,
   Bookmark,
@@ -30,6 +31,7 @@ import examples from "./examples.json";
 type Cell = string | number | null | boolean;
 type Result = {
   run_id?: string;
+  stored?: boolean;
   question: string;
   status: string;
   answer: string;
@@ -289,6 +291,17 @@ function Answer({
             · {r.model || "Built-in rules"} · {r.tokens} tokens <Clock3 />
             {r.latency_ms} ms
             {r.run_id && <small className="run-id">Run {r.run_id}</small>}
+            {r.run_id &&
+              (r.stored ? (
+                <Link
+                  className="trace-link"
+                  href={"/control-room?run=" + r.run_id}
+                >
+                  View trace <ArrowRight size={15} />
+                </Link>
+              ) : (
+                <span>Trace unavailable</span>
+              ))}
           </>
         )}
       </footer>
@@ -337,7 +350,11 @@ export default function Home() {
         setError(data.message || "Please try again.");
         return;
       }
-      const item = { ...data, question };
+      const item = {
+        ...data,
+        question,
+        stored: res.headers.get("X-Run-Storage") === "stored",
+      };
       show(item);
       setHistory((old) => [item, ...old].slice(0, 20));
     } catch {
@@ -375,6 +392,10 @@ export default function Home() {
               <Bookmark />
               Saved
             </button>
+            <Link className="room-link" href="/control-room">
+              <Activity size={19} />
+              Control Room
+            </Link>
           </nav>
           <button
             aria-label="Retail dataset"
@@ -440,8 +461,8 @@ export default function Home() {
             </button>
           </form>
           <small className="privacy">
-            Synthetic data only. Questions and SQL are logged privately for 30 days.
-            Keep personal details and secrets out.
+            Synthetic data only. Questions and SQL are logged privately for 30
+            days. Keep personal details and secrets out.
           </small>
           <div className="chips">
             {examples.map((ex, i) => {

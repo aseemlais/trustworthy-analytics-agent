@@ -168,3 +168,10 @@ def test_private_lookup_and_writer_outage(client, monkeypatch, caplog):
     assert client.get(path).status_code == 404
     ask(client, "Sales?")
     assert client.get(path).status_code == 404
+
+
+def test_control_room_unavailable(client):
+    ask(client, "Sales?")
+    assert client.get("/control-room").status_code == 503
+    client.cookies.clear()
+    assert client.get("/control-room").json() == []

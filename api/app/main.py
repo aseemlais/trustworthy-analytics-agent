@@ -149,3 +149,15 @@ def get_run(run_id: str, request: Request, response: Response):
         if summary:
             return summary
     raise HTTPException(404, "Run not found")
+
+
+@app.get("/control-room")
+def control_room(request: Request, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    browser = request.cookies.get(COOKIE, "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", browser):
+        return []
+    try:
+        return diagnostics.recent_runs(browser_key(browser))
+    except (KeyError, ValueError, psycopg.Error):
+        raise HTTPException(503, "Run history is temporarily unavailable.") from None

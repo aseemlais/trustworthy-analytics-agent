@@ -73,6 +73,7 @@ def check_diagnostics(admin, tmp, monkeypatch):
     from app import diagnostics, llm, main
 
     admin.execute((Path(__file__).parents[1] / "migrations/009.sql").read_text())
+    admin.execute((Path(__file__).parents[1] / "migrations/011.sql").read_text())
     pw = secrets.token_hex(24)
     admin.execute(f"ALTER ROLE app_writer PASSWORD '{pw}'")
     monkeypatch.setenv(
@@ -114,8 +115,19 @@ def check_diagnostics(admin, tmp, monkeypatch):
         "latency_ms",
     }
     other = TestClient(main.app)
+    assert other.get("/control-room").json() == []
     other.post("/ask", json={"question": "Sales?"})
     assert other.get(path).status_code == 404
+    listing = client.get("/control-room")
+    assert "no-store" in listing.headers["cache-control"]
+    runs = listing.json()
+    assert [r["run_id"] for r in runs] == [third, second, first]
+    assert runs[0]["question"] == "[redacted]"
+    assert "sql_text" not in runs[1] and "browser_hash" not in runs[1]
+    assert runs[1]["steps"][-1]["outcome"] == "database_unavailable"
+    assert runs[2]["retries"] == 2 and runs[2]["steps"][0]["stage"] == "route"
+    assert len(other.get("/control-room?run_id=" + first).json()) == 1
+    assert other.get("/control-room").json()[0]["question"] == "Sales?"
     assert admin.execute(
         "SELECT error_code,retries FROM app.runs WHERE run_id=%s", (first,)
     ).fetchone() == ("provider_http_429", 2)
@@ -135,6 +147,7 @@ def check_diagnostics(admin, tmp, monkeypatch):
         "UPDATE app.runs SET created_at=now()-interval '31 days' WHERE run_id=%s",
         (first,),
     )
+    assert len(client.get("/control-room").json()) == 2
     post("Sales?")
     assert client.get(path).status_code == 404
     assert not admin.execute(
@@ -150,5 +163,7 @@ def check_diagnostics(admin, tmp, monkeypatch):
             admin.execute(statement)
     admin.execute("RESET ROLE")
     admin.execute("SET ROLE retail_reader")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        admin.execute("SELECT * FROM app.recent_runs('absent')")
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         admin.execute("SELECT * FROM app.runs")

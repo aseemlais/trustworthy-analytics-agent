@@ -76,3 +76,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Accept both binary and JSON acknowledgements for OTLP uploads. Check the synthetic trace by ID even if the success response has an unfamiliar format. Only a matching trace with all required observations confirms delivery. Log the failure stage and exception class without provider text.
 
 - Use Langfuse v2 observations filtered by traceId for readback. The former trace endpoint returned HTTP 410. Fetch only core and basic fields and verify that all four stage names belong to the probe.
+
+## Task 11 — Control Room
+
+- Scope every query to the digest of the existing HttpOnly browser cookie. A public cross-browser dashboard would expose private questions. The API derives the digest server-side and the database function uses a fixed search path. The writer still has no direct table reads.
+- Use one bounded Neon read for the latest 100 runs within 30 days and their ordered steps. A composite index supports the lookup. Compute filters and metrics over that same snapshot so the visible counts and timeline agree. Avoid querying Langfuse during page loads because indexing can lag and API keys must stay server-side.
+- Use the approved success definition of ok responses divided by all filtered runs. Show unavailable, error and timeout as failures. Correct refusal and clarification outcomes remain distinct. Accuracy requires the evaluation dataset.

@@ -164,3 +164,14 @@ def check_writer():
             if needle in str(exc).lower():
                 return code
         return getattr(exc, "sqlstate", None) or type(exc).__name__
+
+
+def recent_runs(browser_hash):
+    """Only the cookie digest derived on the server can select a browser's runs."""
+    with connect() as db:
+        return db.execute(
+            """SELECT run_id, created_at, question, status, model, tokens,
+                      latency_ms, retries, error_code, steps
+               FROM app.recent_runs(%s)""",
+            (browser_hash,),
+        ).fetchall()
