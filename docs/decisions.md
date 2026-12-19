@@ -88,3 +88,8 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Share three provider calls across SQL planning, repairs and retries. Independent retry loops previously allowed nine calls. Use a monotonic 27-second scheduling budget to leave time for the reader, diagnostics and the web proxy.
 - Respect numeric and HTTP-date Retry-After hints. Stop when the wait is over eight seconds or leaves too little budget. Use exponential backoff with jitter for short transient failures. Keep authentication and malformed responses out of the retry loop.
 - Normalize Unicode for local safety checks. Keep the separate SQL parser and restricted reader because text filters cannot guarantee safe execution. Limit tree complexity and require a physical retail reference for agent plans. Reject cross joins and joins without a column condition or USING.
+
+## Store count and cold starts
+
+- Check the API health endpoint on submission before sending a question. Retry only readiness for up to about 90 seconds. The question then has its own response window. Replaying a timed-out POST could duplicate model charges or run records.
+- Count stores with a guarded read-only aggregate for exact unfiltered wording. Keep qualified questions on the model path. The result comes from the current database and does not require Groq. Use a qualified question for provider failure tests.

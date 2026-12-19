@@ -309,10 +309,37 @@ function Answer({
   );
 }
 
+async function waitForService(onWait: () => void) {
+  // Separate wake-up from the 55-second answer window. Never replay a POST.
+  const deadline = Date.now() + 90000;
+  const timer = window.setTimeout(onWait, 1500);
+  try {
+    while (Date.now() < deadline) {
+      try {
+        const res = await fetch("/api/ask", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(
+            Math.max(1, Math.min(15000, deadline - Date.now())),
+          ),
+        });
+        if (res.ok && (await res.json()).ready === true) return true;
+      } catch {
+        // Allow transient network errors during startup.
+      }
+      onWait();
+      await new Promise((resolve) => window.setTimeout(resolve, 3000));
+    }
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 export default function Home() {
   const [q, setQ] = useState(""),
     [r, setR] = useState<Result>(initial),
     [busy, setBusy] = useState(false),
+    [waking, setWaking] = useState(false),
     [error, setError] = useState("");
   const [history, setHistory] = useState<Result[]>([]),
     [saved, setSaved] = useState<Result[]>([]),
@@ -340,6 +367,14 @@ export default function Home() {
     setError("");
     setQ(question);
     try {
+      const ready = await waitForService(() => setWaking(true));
+      setWaking(false);
+      if (!ready) {
+        setError(
+          "The service is still starting. Your question hasn’t been sent. Please try again.",
+        );
+        return;
+      }
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -460,6 +495,12 @@ export default function Home() {
               )}
             </button>
           </form>
+          {waking && (
+            <p role="status">
+              Starting the analytics service. Your question will be sent
+              automatically.
+            </p>
+          )}
           <small className="privacy">
             Synthetic data only. Questions and SQL are logged privately for 30
             days. Keep personal details and secrets out.

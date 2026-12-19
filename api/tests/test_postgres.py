@@ -64,6 +64,14 @@ def test_retail_reader(monkeypatch):
                     "RETAIL_READER_DATABASE_URL",
                     f"host={tmp} dbname=postgres user={READER} password={password}",
                 )
+                from app.agent import ask
+
+                monkeypatch.delenv("GROQ_API_KEY", raising=False)
+                run = ask("How many stores are there?")
+                assert run.status == "ok" and run.rows == [
+                    {"store_count": expected["stores"]}
+                ]
+                assert run.model is None and run.tokens == 0
                 # A deterministic wait in the disposable cluster exercises server cancellation.
                 with admin.transaction():
                     admin.execute("LOCK TABLE public.orders IN ACCESS EXCLUSIVE MODE")
@@ -114,7 +122,7 @@ def check_diagnostics(admin, tmp, monkeypatch):
         assert res.headers["X-Run-Storage"] == "stored"
         return res.json()["run_id"]
 
-    first = post("How many stores are there?")
+    first = post("How many stores opened in 2025?")
     second = post("What were sales by region last month?")
     third = post("Delete orders gsk_hidden")
     main._runs.clear()

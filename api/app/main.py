@@ -22,6 +22,11 @@ def check_reader():
     # Never log raw driver exceptions. They may include connection details.
     try:
         rows = execute_sql(metric_sql("What were sales by region last month?"))
+        if os.getenv("RENDER") == "true":
+            count = execute_sql(metric_sql("How many stores are there?"))
+            logging.getLogger("uvicorn.error").info(
+                "Retail store count %d", count[0]["store_count"]
+            )
     except KeyError:
         return "missing_url"
     except PermissionError:

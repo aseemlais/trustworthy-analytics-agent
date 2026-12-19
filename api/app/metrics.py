@@ -13,6 +13,12 @@ METRICS = {
 
 
 def metric_sql(question: str) -> str | None:
+    # Only unfiltered counts match. Regional and date qualifiers need a plan.
+    if re.fullmatch(
+        r"(?:how many stores (?:are there|do we have)|(?:count|number of|total) (?:the )?stores)[?.]?",
+        " ".join(question.lower().split()),
+    ):
+        return "SELECT COUNT(*) AS store_count FROM stores"
     match = re.fullmatch(
         r"(?:(?:what (?:was|were|is|are)|show|how many) )?(?:the )?"
         r"(sales|net revenue|gross sales|average order value|gross margin|completed orders)"

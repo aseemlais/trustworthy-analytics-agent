@@ -107,7 +107,7 @@ def test_repair_and_cache(client, monkeypatch):
     monkeypatch.setattr(llm.time, "sleep", Mock())
     execute = Mock(return_value=[{"n": 40}])
     monkeypatch.setattr(sql_guard, "execute_sql", execute)
-    question = "How many stores are there?"
+    question = "How many stores opened in 2025?"
     run = ask(client, question)
     assert run["status"] == "ok" and run["tokens"] == 84 and run["model"] == "fake"
     execute.assert_called_once_with("SELECT count(*) AS n FROM stores")
@@ -210,7 +210,7 @@ def test_throttle_recovery(client, monkeypatch):
         monkeypatch, provider_reply(429, headers={"Retry-After": "2"}), provider_reply()
     )
     monkeypatch.setattr(sql_guard, "execute_sql", Mock(return_value=[{"n": 40}]))
-    run = ask(client, "How many stores are there?")
+    run = ask(client, "How many stores opened in 2025?")
     assert run["status"] == "ok" and run["tokens"] == 18 and post.call_count == 2
     sleep.assert_called_once_with(2)
 
@@ -219,7 +219,7 @@ def test_quota_wait_exceeds_budget(client, monkeypatch):
     post, sleep = simulate(
         monkeypatch, provider_reply(429, headers={"Retry-After": "90"})
     )
-    run = ask(client, "How many stores are there?")
+    run = ask(client, "How many stores opened in 2025?")
     assert run["status"] == "unavailable" and "90 seconds" in run["answer"]
     assert post.call_count == 1 and not sleep.called
 
@@ -234,7 +234,7 @@ def test_retry_date(monkeypatch):
 @pytest.mark.parametrize("code", [400, 401, 403, 404, 422])
 def test_permanent_error_stops(client, monkeypatch, code):
     post, sleep = simulate(monkeypatch, provider_reply(code))
-    assert ask(client, "Count the stores")["status"] == "unavailable"
+    assert ask(client, "Count the stores in the South")["status"] == "unavailable"
     assert post.call_count == 1 and not sleep.called
 
 
@@ -245,7 +245,7 @@ def test_shared_budget(client, monkeypatch):
         provider_reply(sql="SELECT 40 AS n"),
         provider_reply(429),
     )
-    result = ask(client, "Count the stores")
+    result = ask(client, "Count the stores in the South")
     assert result["tokens"] == 18 and result["status"] == "unavailable"
     assert post.call_count == 3 and sleep.call_count == 1
     sql_guard.execute_sql.assert_not_called()
@@ -253,7 +253,7 @@ def test_shared_budget(client, monkeypatch):
 
 def test_provider_timeout(client, monkeypatch):
     post, sleep = simulate(monkeypatch, *[httpx.ReadTimeout("private")] * 3)
-    result = ask(client, "Count the stores")
+    result = ask(client, "Count the stores in the South")
     assert result["status"] == "timeout" and "AI service" in result["answer"]
     assert "private" not in result["answer"]
     assert post.call_count == 3 and sleep.call_count == 2
@@ -274,7 +274,7 @@ def test_reader_timeout_after_model(client, monkeypatch):
         "execute_sql",
         Mock(side_effect=psycopg.errors.ConnectionTimeout("private")),
     )
-    result = ask(client, "Count the stores")
+    result = ask(client, "Count the stores in the South")
     assert result["status"] == "timeout" and "database" in result["answer"]
     assert "private" not in result["answer"] and post.call_count == 1
 
@@ -296,3 +296,18 @@ def test_local_refusal(client, question):
     assert run["status"] == "unsafe" and not run["sql"] and not run["tokens"]
     llm.httpx.post.assert_not_called()
     sql_guard.execute_sql.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["How many stores are there?", "how MANY  stores are there", "Count the stores"],
+)
+def test_store_count_without_provider(client, monkeypatch, question):
+    monkeypatch.delenv("GROQ_API_KEY")
+    execute = Mock(return_value=[{"store_count": 17}])
+    monkeypatch.setattr(sql_guard, "execute_sql", execute)
+    run = ask(client, question)
+    assert run["rows"] == [{"store_count": 17}] and run["tokens"] == 0
+    assert run["status"] == "ok" and run["model"] is None
+    execute.assert_called_once_with("SELECT COUNT(*) AS store_count FROM stores")
+    llm.httpx.post.assert_not_called()
