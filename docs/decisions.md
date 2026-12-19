@@ -74,3 +74,5 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - A startup check now names malformed Langfuse settings without printing their values. Normalize pasted assignments, quotes and project links, then use only the two approved HTTPS origins to prevent credentials reaching arbitrary URLs.
 
 - Accept both binary and JSON acknowledgements for OTLP uploads. Check the synthetic trace by ID even if the success response has an unfamiliar format. Only a matching trace with all required observations confirms delivery. Log the failure stage and exception class without provider text.
+
+- Use Langfuse v2 observations filtered by traceId for readback. The former trace endpoint returned HTTP 410. Fetch only core and basic fields and verify that all four stage names belong to the probe.

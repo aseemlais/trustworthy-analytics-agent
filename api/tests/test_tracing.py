@@ -127,26 +127,34 @@ def test_config_rejects_other_destinations(cloud, monkeypatch):
     cloud.assert_not_called()
 
 
-def test_probe_requires_readback(cloud, monkeypatch, caplog):
+@pytest.mark.parametrize("same_trace", [True, False])
+def test_probe_requires_readback(cloud, monkeypatch, caplog, same_trace):
     monkeypatch.setattr(sql_guard, "execute_sql", lambda sql: [{"region": "private"}])
     monkeypatch.setattr(tracing.time, "sleep", Mock())
 
     def read(url, **kwargs):
         root, *steps = spans(cloud.call_args.kwargs["content"])
         assert root.name == "retail.probe"
-        assert url.endswith("/" + root.trace_id.hex())
+        assert url.endswith("/api/public/v2/observations")
+        assert kwargs["params"]["traceId"] == root.trace_id.hex()
+        assert kwargs["params"]["fields"] == "core,basic"
         return httpx.Response(
             200,
             json={
-                "id": root.trace_id.hex(),
-                "observations": [{"name": s.name} for s in steps],
+                "data": [
+                    {
+                        "traceId": root.trace_id.hex() if same_trace else "other",
+                        "name": s.name,
+                    }
+                    for s in steps
+                ],
             },
         )
 
     monkeypatch.setattr(tracing.httpx, "get", read)
     with caplog.at_level("INFO", logger="uvicorn.error"):
         tracing.verify()
-    assert "Langfuse verified" in caplog.text
+    assert ("Langfuse verified" in caplog.text) is same_trace
 
 
 @pytest.mark.parametrize(
@@ -180,6 +188,7 @@ def test_diagnosis_only_logs_key_names(cloud, monkeypatch, caplog):
     ("body", "expected"),
     [
         ({"success": True}, "accepted"),
+        ({"partialSuccess": {}}, "accepted"),
         ({}, "accepted"),
         ({"partialSuccess": {"rejectedSpans": "1"}}, "partial"),
         ({"error": "private"}, "rejected"),

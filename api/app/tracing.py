@@ -170,7 +170,10 @@ def send(base, auth, run, trace, probe=False):
                 return "partial"
             return (
                 "accepted"
-                if not data or data.get("success") is True or partial
+                if not data
+                or data.get("success") is True
+                or "partialSuccess" in data
+                or "partial_success" in data
                 else "unrecognized"
             )
         except (ValueError, AttributeError, TypeError):
@@ -216,15 +219,20 @@ def verify():
         for delay in (3, 7, 15):
             time.sleep(delay)
             response = httpx.get(
-                base + "/api/public/traces/" + trace_id,
+                base + "/api/public/v2/observations",
+                params={"traceId": trace_id, "fields": "core,basic", "limit": 20},
                 auth=auth,
                 timeout=5,
                 follow_redirects=False,
             )
             if response.status_code == 200:
-                data = response.json()
-                names = {item.get("name") for item in data.get("observations", [])}
-                if data.get("id") == trace_id and expected <= names:
+                observations = response.json().get("data", [])
+                names = {
+                    item.get("name")
+                    for item in observations
+                    if item.get("traceId") == trace_id
+                }
+                if expected <= names:
                     logger.info("Langfuse verified trace=%s", trace_id)
                     return
         logger.warning("Langfuse readback unconfirmed HTTP %s", response.status_code)
