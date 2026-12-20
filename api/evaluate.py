@@ -1,6 +1,7 @@
 """Score the retail agent in process, without the public HTTP rate limiter."""
 
 import argparse
+import hashlib
 import json
 import os
 import time
@@ -119,8 +120,26 @@ def evaluate(cases, pause=0):
     return {"overall": summary(results), **groups, "results": results}
 
 
+APPROVED_SHA = "0f66ffbab709c13d220f7bc54804b021ba1e239c2b621ff1a5f40191ed5928e9"
+
+
+def approved_cases():
+    path = DATA.with_name("questions-200.jsonl")
+    if not path.is_file():
+        raise SystemExit("Place the private approved questions-200.jsonl in evals/")
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(raw).hexdigest() != APPROVED_SHA:
+        raise SystemExit("Private benchmark differs from the owner-approved edition")
+    return [json.loads(line) for line in raw.splitlines()]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--approved-200",
+        action="store_true",
+        help="Use the private owner-approved 200-case benchmark",
+    )
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     parser.add_argument(
         "--rules-only",
@@ -136,7 +155,11 @@ def main():
     args = parser.parse_args()
     if args.pause < 0:
         parser.error("Pause must be nonnegative")
-    cases = [json.loads(line) for line in DATA.read_text(encoding="utf8").splitlines()]
+    cases = (
+        approved_cases()
+        if args.approved_200
+        else [json.loads(line) for line in DATA.read_text(encoding="utf8").splitlines()]
+    )
     cases = [c for c in cases if args.split in ("all", c["split"])]
     if args.ids:
         cases = [c for c in cases if c["id"] in args.ids]
@@ -176,6 +199,9 @@ def main():
         **evaluate(cases, args.pause),
     }
     suffix = "-" + "-".join(c["id"] for c in cases) if args.ids else ""
+    if args.approved_200:
+        report["benchmark_sha256"] = APPROVED_SHA
+        suffix = "-200" + suffix
     path = Path(f"baseline-{mode}-{args.split}{suffix}.json")
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
     print(mode, report["overall"], path)

@@ -17,3 +17,4 @@ next-env.d.ts
 /evals/candidates.jsonl
 review-expansion-*.json
 decisions-*.json
+/evals/questions-200.jsonl

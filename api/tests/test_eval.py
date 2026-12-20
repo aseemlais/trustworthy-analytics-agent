@@ -158,3 +158,22 @@ def test_candidate_validation(tmp_path, monkeypatch):
     save()
     with pytest.raises(ValueError, match="Duplicate"):
         candidate_pack.candidates()
+
+
+def test_approved_edition(tmp_path, monkeypatch):
+    monkeypatch.setattr(evaluate, "DATA", tmp_path / "questions.jsonl")
+    with pytest.raises(SystemExit, match="private"):
+        evaluate.approved_cases()
+    (tmp_path / "questions-200.jsonl").write_text("{}\n")
+    with pytest.raises(SystemExit, match="differs"):
+        evaluate.approved_cases()
+
+
+def test_private_coverage():
+    if not evaluate.DATA.with_name("questions-200.jsonl").is_file():
+        pytest.skip("Private benchmark available only in owner checkout")
+    cases = evaluate.approved_cases()
+    assert cases[:40] == list(map(json.loads, evaluate.DATA.read_text().splitlines()))
+    assert all(c["verified_by_human"] is True for c in cases)
+    assert Counter(c["split"] for c in cases) == {"dev": 120, "test": 80}
+    assert len({c["id"] for c in cases}) == 200

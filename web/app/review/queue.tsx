@@ -288,7 +288,7 @@ export default function Queue() {
             </span>
             <h2>Open a private review file</h2>
             <p>
-              For Task 16, open review-expansion-dev.json first. Check each
+              All 200 references are approved. Restore your decisions to view them. Check each
               question against its reference result and SQL, or review the
               expected response for questions that need no query.
             </p>

@@ -122,3 +122,8 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Stage new cases outside the approved evaluator until owner decisions arrive. The repository is public, so only expansion file digests, validation code and synthetic test fixtures are published. Store the private source separately for reproducibility.
 - Keep baseline and expansion exports distinct by digest and filename. A split name alone cannot distinguish two development packs.
 - Rebuild the review files from a disposable verified reader. Sort unordered results before serialization to avoid changes from PostgreSQL row order while retaining duplicates and meaningful ranking order.
+
+## Tasks 17 and 18 — Approved private edition
+
+- Record the owner's explicit approval once. Browser exports are optional copies of that decision. Keep the 200-case file private with its digest in the evaluator to protect held-out questions and reject accidental edits.
+- Select the new edition explicitly and use separate output filenames. Preserve the historical 40-case results and distinguish the offline rule check from live model performance.

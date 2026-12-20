@@ -176,7 +176,7 @@ export default function Dashboard() {
             <h1>Evaluations</h1>
             <p>
               <FlaskConical size={16} />
-              Owner approved all 40 benchmark references
+              200 references approved · Scores cover the original 40
               <Link className="trace-link" href="/review">
                 Review Queue
               </Link>
