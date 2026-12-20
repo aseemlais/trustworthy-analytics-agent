@@ -64,6 +64,11 @@ def test_retail_reader(monkeypatch):
                     "RETAIL_READER_DATABASE_URL",
                     f"host={tmp} dbname=postgres user={READER} password={password}",
                 )
+                with psycopg.connect(
+                    host=tmp, dbname="postgres", user=READER, password=password
+                ) as reader:
+                    check_benchmark(reader)
+
                 from app.agent import ask
 
                 monkeypatch.delenv("GROQ_API_KEY", raising=False)
@@ -187,3 +192,51 @@ def check_diagnostics(admin, tmp, monkeypatch):
         admin.execute("SELECT * FROM app.recent_runs('absent')")
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         admin.execute("SELECT * FROM app.runs")
+
+
+def check_benchmark(reader):
+    """Compare all rows with Neon and replay approved SQL as the isolated reader."""
+    import json
+    from datetime import date
+    from decimal import Decimal
+    from pathlib import Path
+
+    from data.load_neon import TABLES
+
+    import review_pack
+    from app.sql_guard import execute_sql
+
+    baseline = json.loads(
+        (Path(__file__).parents[2] / "data/benchmark-fingerprints.json").read_text()
+    )
+    assert set(baseline) == set(TABLES)
+    reader.execute("SET LOCAL datestyle='ISO, YMD'")
+    for table in TABLES:
+        key = table.removesuffix("s") + "_id"
+        digest = reader.execute(
+            f"""SELECT encode(sha256(convert_to(
+            string_agg(row_to_json(t)::text, E'\\n' ORDER BY {key}), 'UTF8')), 'hex')
+            FROM public.{table} t"""
+        ).fetchone()[0]
+        assert digest == baseline[table], table
+
+    def canonical(rows, ordered):
+        # Review JSON stores exact money as strings. Preserve column and row multiplicity.
+        values = [
+            tuple(str(v) if isinstance(v, (Decimal, date)) else v for v in row.values())
+            for row in rows
+        ]
+        return values if ordered else sorted(values, key=repr)
+
+    checked = 0
+    for pack in review_pack.build().values():
+        for case in json.loads(pack)["cases"]:
+            if case["gold_sql"]:
+                rows = execute_sql(case["gold_sql"])
+                ordered = case["order_matters"]
+                assert canonical(rows, ordered) == canonical(
+                    case["expected"], ordered
+                ), case["id"]
+                checked += 1
+    print(f"Matched {len(TABLES)} Neon tables and {checked} reference results")
+    assert checked == 26

@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
 
+from data import benchmark
 from data.generate import ROOT, load
 
 READER = "retail_reader"
@@ -51,7 +52,7 @@ def install(admin, password):
 
         with TemporaryDirectory() as tmp, duckdb.connect(":memory:") as local:
             folder = Path(tmp)
-            load(local, folder, seed=42)
+            load(local, folder, seed=42, generator=benchmark.generate)
             admin.execute((ROOT / "schema.sql").read_text())
             expected = {}
             for table in TABLES:
@@ -64,6 +65,9 @@ def install(admin, password):
                     copy.write((folder / f"{table}.csv").read_bytes())
             if counts(admin) != expected:
                 raise RuntimeError("Row count mismatch")
+            # Collect planner statistics before the first time-limited benchmark query.
+            for table in TABLES:
+                admin.execute(f"ANALYZE public.{table}")
 
         # Only send the SCRAM verifier in SQL, never the plaintext password.
         verifier = admin.pgconn.encrypt_password(

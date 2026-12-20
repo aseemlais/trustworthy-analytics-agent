@@ -111,3 +111,8 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Record owner decisions on the official question records. Keep original run reports intact because rewriting them would blur the distinction between review time and evaluation time.
 - Preserve the original version 1 review packs and digests so prior exports can still be restored. Their embedded verification flag describes the blank worksheet at generation time. The official flag lives in evals/questions.jsonl.
 - Keep q020 and q021 as out-of-scope checks after explicit owner confirmation. Changing them to answerable would reward unsupported claims.
+
+## Task 15 — Dataset versions
+
+- Pin benchmark generation to the algorithm whose eight table fingerprints match Neon. Preserve the newer generator for the notebook because reverting it would invalidate exploratory results. Keep the two CSV destinations separate.
+- Verify ordered table contents and replay approved SQL in disposable PostgreSQL. Row counts alone missed drift. Gather planner statistics immediately after bulk loading to avoid increasing the existing query timeout.

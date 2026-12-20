@@ -1,5 +1,13 @@
 # Local retail dataset
 
+## Neon benchmark
+
+Run `uv run --project api --frozen python -m data.benchmark` from the repository root for the approved dataset in `data/generated/benchmark/`. See [Task 15](../docs/task-15.md) for verification.
+
+## Exploratory notebook dataset
+
+The following generator uses a different algorithm with the same seed. Use these files only for exploratory analysis.
+
 From the repository root run the following commands with Python 3.11 and uv.
 
 ```sh

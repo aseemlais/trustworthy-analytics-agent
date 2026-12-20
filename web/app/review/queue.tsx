@@ -403,9 +403,8 @@ export default function Queue() {
                         </div>
                         {current.local_differs && (
                           <p className={s.warn}>
-                            The regenerated local dataset returned a different
-                            result. This reference matches Neon. Check the
-                            intended data source before approval.
+                            The exploratory dataset differs here. The local
+                            benchmark and Neon agree on this reference.
                           </p>
                         )}
                         <details>

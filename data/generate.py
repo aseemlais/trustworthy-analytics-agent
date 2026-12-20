@@ -167,10 +167,10 @@ def generate(seed=42):
     }
 
 
-def load(db, folder, seed=42):
+def load(db, folder, seed=42, *, generator=generate):
     folder.mkdir(parents=True, exist_ok=True)
     db.execute((ROOT / "schema.sql").read_text())
-    for table, rows in generate(seed).items():
+    for table, rows in generator(seed).items():
         path = folder / f"{table}.csv"
         columns = db.execute(f"SELECT * FROM {table} LIMIT 0").description
         with path.open("w", newline="", encoding="utf8") as out:
