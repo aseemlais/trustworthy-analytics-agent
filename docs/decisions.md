@@ -99,3 +99,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Publish a field-limited snapshot from the existing evaluator. A live dashboard request never calls the model or exposes reference SQL. Keep imports in browser memory for private comparisons without new infrastructure.
 - Align unique case IDs, types and splits before computing changes. Separate Task 7 first attempts from the two retries. Combining them would hide availability failures and mix latency and token denominators.
 - Count all selected cases in accuracy. Exclude unavailable and timeout from conditional correctness. A missing response counts against availability. Rules-only misses can represent unsupported questions. Keep these scores separate from Control Room delivery statistics.
+
+## Task 14.1 — Reference review
+
+- Use separate private development and test files with public SHA-256 digests. Embedding the cases in the deployed bundle would reveal held-out material. The digest identifies the exact pack and cannot authenticate the reviewer.
+- Keep notes in tab memory with explicit export and restore. Automatic browser storage could expose comments on a shared device. A server inbox would require additional access controls.
+- Retain the verified Neon references and flag regenerated local differences. Silently substituting local values would change the baseline before the owner reviews it.

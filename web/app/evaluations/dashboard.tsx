@@ -177,6 +177,9 @@ export default function Dashboard() {
             <p>
               <FlaskConical size={16} />
               Provisional · Reference answers await owner review
+              <Link className="trace-link" href="/review">
+                Review Queue
+              </Link>
             </p>
           </div>
           <div className={s.tools}>

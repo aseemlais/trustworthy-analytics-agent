@@ -95,3 +95,23 @@ def test_dashboard_matches_reports():
         for rows in data.values()
         for row in rows
     )
+
+
+def test_private_review_packs():
+    import review_pack
+
+    packs = review_pack.build()
+    assert review_pack.manifest(packs) == json.loads(review_pack.MANIFEST.read_text())
+    cases = [json.loads(p) for p in packs.values()]
+    assert all(c["split"] == pack["split"] for pack in cases for c in pack["cases"])
+    expected = {
+        c["id"] for c in map(json.loads, evaluate.DATA.read_text().splitlines())
+    }
+    assert expected == {c["id"] for pack in cases for c in pack["cases"]}
+    for pack in cases:
+        for c in pack["cases"]:
+            assert (
+                bool(c["gold_sql"])
+                == bool(c["expected"])
+                == (c["type"] == "answerable")
+            )

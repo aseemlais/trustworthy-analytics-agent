@@ -371,3 +371,6 @@
     align-items: center;
   }
 }
+.main h1 + p {
+  flex-wrap: wrap;
+}
