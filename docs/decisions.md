@@ -127,3 +127,8 @@ Render runs a read-only sales-by-region check at startup. The process health end
 
 - Record the owner's explicit approval once. Browser exports are optional copies of that decision. Keep the 200-case file private with its digest in the evaluator to protect held-out questions and reject accidental edits.
 - Select the new edition explicitly and use separate output filenames. Preserve the historical 40-case results and distinguish the offline rule check from live model performance.
+
+## Task 18 recovery
+
+- Preserve first attempts and store retries separately. Skip completed cases even when they failed scoring. Replaying all failed questions would bias the score.
+- Use bounded batches and stop on unresolved service failures. A fixed delay alone cannot prevent daily quota exhaustion. Bind the checkpoint to the source report and replace it atomically after each case.

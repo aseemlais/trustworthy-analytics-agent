@@ -84,7 +84,7 @@ def summary(results):
     }
 
 
-def evaluate(cases, pause=0):
+def evaluate(cases, pause=0, checkpoint=None):
     # Fail before spending model quota if a reference query is unusable.
     references = {}
     for case in cases:
@@ -109,6 +109,8 @@ def evaluate(cases, pause=0):
         }
         print(case["id"], "PASS" if passed else "FAIL", run.status, flush=True)
         results.append(result)
+        if checkpoint and not checkpoint(result, run.answer):
+            break
         if run.model and pause and len(results) < len(cases):
             time.sleep(pause)
     groups = {}
@@ -131,6 +133,35 @@ def approved_cases():
     if hashlib.sha256(raw).hexdigest() != APPROVED_SHA:
         raise SystemExit("Private benchmark differs from the owner-approved edition")
     return [json.loads(line) for line in raw.splitlines()]
+
+
+def configure(rules_only):
+    if not os.getenv("RETAIL_READER_DATABASE_URL"):
+        os.environ["RETAIL_READER_DATABASE_URL"] = getpass(
+            "Reader URL (hidden): "
+        ).strip()
+    if not os.environ["RETAIL_READER_DATABASE_URL"]:
+        raise SystemExit("Reader URL required")
+    if rules_only:
+        os.environ.pop("GROQ_API_KEY", None)
+        os.environ.pop("GROQ_MODEL", None)
+    else:
+        url = urlsplit(os.environ["RETAIL_READER_DATABASE_URL"])
+        if (
+            url.scheme not in {"postgres", "postgresql"}
+            or url.username != "retail_reader"
+            or url.path != "/neondb"
+            or not (url.hostname or "").endswith(".neon.tech")
+            or parse_qs(url.query).get("sslmode") not in (["require"], ["verify-full"])
+        ):
+            raise SystemExit(
+                "Use the Neon retail_reader URL for neondb with TLS enabled."
+            )
+        for key, prompt in [("GROQ_MODEL", input), ("GROQ_API_KEY", getpass)]:
+            if not os.getenv(key):
+                os.environ[key] = prompt(key + " > ").strip()
+            if not os.environ[key]:
+                raise SystemExit(f"Missing {key}")
 
 
 def main():
@@ -165,32 +196,7 @@ def main():
         cases = [c for c in cases if c["id"] in args.ids]
         if len(cases) != len(args.ids):
             parser.error("IDs must be unique and belong to the selected split")
-    if not os.getenv("RETAIL_READER_DATABASE_URL"):
-        os.environ["RETAIL_READER_DATABASE_URL"] = getpass(
-            "Reader URL (hidden): "
-        ).strip()
-    if not os.environ["RETAIL_READER_DATABASE_URL"]:
-        raise SystemExit("Reader URL required")
-    if args.rules_only:
-        os.environ.pop("GROQ_API_KEY", None)
-        os.environ.pop("GROQ_MODEL", None)
-    else:
-        url = urlsplit(os.environ["RETAIL_READER_DATABASE_URL"])
-        if (
-            url.scheme not in {"postgres", "postgresql"}
-            or url.username != "retail_reader"
-            or url.path != "/neondb"
-            or not (url.hostname or "").endswith(".neon.tech")
-            or parse_qs(url.query).get("sslmode") not in (["require"], ["verify-full"])
-        ):
-            raise SystemExit(
-                "Use the Neon retail_reader URL for neondb with TLS enabled."
-            )
-        for key, prompt in [("GROQ_MODEL", input), ("GROQ_API_KEY", getpass)]:
-            if not os.getenv(key):
-                os.environ[key] = prompt(key + " > ").strip()
-            if not os.environ[key]:
-                raise SystemExit(f"Missing {key}")
+    configure(args.rules_only)
     mode = "rules" if args.rules_only else "live"
     report = {
         "mode": mode,
