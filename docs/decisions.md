@@ -116,3 +116,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 
 - Pin benchmark generation to the algorithm whose eight table fingerprints match Neon. Preserve the newer generator for the notebook because reverting it would invalidate exploratory results. Keep the two CSV destinations separate.
 - Verify ordered table contents and replay approved SQL in disposable PostgreSQL. Row counts alone missed drift. Gather planner statistics immediately after bulk loading to avoid increasing the existing query timeout.
+
+## Task 16 — Private benchmark expansion
+
+- Stage new cases outside the approved evaluator until owner decisions arrive. The repository is public, so only expansion file digests, validation code and synthetic test fixtures are published. Store the private source separately for reproducibility.
+- Keep baseline and expansion exports distinct by digest and filename. A split name alone cannot distinguish two development packs.
+- Rebuild the review files from a disposable verified reader. Sort unordered results before serialization to avoid changes from PostgreSQL row order while retaining duplicates and meaningful ranking order.

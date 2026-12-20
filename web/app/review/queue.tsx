@@ -11,6 +11,7 @@ import {
   SkipForward,
   Search,
 } from "lucide-react";
+import expansion from "./candidates.json";
 import manifest from "./manifest.json";
 import s from "./queue.module.css";
 
@@ -22,9 +23,11 @@ type Case = {
   order_matters: boolean;
   gold_sql: string | null;
   expected: Record<string, string | number | null>[];
-  local_differs: boolean;
+  local_differs?: boolean;
+  guidance?: string;
 };
 type Pack = {
+  batch?: "expansion";
   split: keyof typeof manifest;
   rules: Record<string, string>;
   cases: Case[];
@@ -46,11 +49,14 @@ const expected: Record<string, string> = {
   out_of_scope:
     "Explain the limits of the retail dataset and offer a relevant alternative.",
 };
+function packDigest(pack: Pack) {
+  return (pack.batch === "expansion" ? expansion : manifest)[pack.split];
+}
 function restore(text: string, pack: Pack) {
   const value = JSON.parse(text);
   if (
     value.version !== 1 ||
-    value.digest !== manifest[pack.split] ||
+    value.digest !== packDigest(pack) ||
     value.split !== pack.split ||
     !Array.isArray(value.decisions)
   )
@@ -136,8 +142,14 @@ export default function Queue() {
           new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
           (n) => n.toString(16).padStart(2, "0"),
         ).join("");
-        if (!Object.values(manifest).includes(hash)) throw Error();
+        if (
+          ![...Object.values(manifest), ...Object.values(expansion)].includes(
+            hash,
+          )
+        )
+          throw Error();
         const fresh: Pack = JSON.parse(raw);
+        if (packDigest(fresh) !== hash) throw Error();
         setPack(fresh);
         setNotes({});
         setId(fresh.cases[0].id);
@@ -149,7 +161,7 @@ export default function Queue() {
       setError(
         restoreNotes
           ? "Use a decision export from this exact review file."
-          : "Choose the original review-dev.json or review-test.json file. Modified or unrelated files cannot be opened.",
+          : "Choose an original baseline or expansion review file. Modified or unrelated files cannot be opened.",
       );
     }
   }
@@ -182,7 +194,7 @@ export default function Queue() {
           {
             version: 1,
             split: pack.split,
-            digest: manifest[pack.split],
+            digest: packDigest(pack),
             decisions,
           },
           null,
@@ -193,7 +205,10 @@ export default function Queue() {
     );
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "decisions-" + pack.split + ".json";
+    link.download =
+      (pack.batch ? "decisions-expansion-" : "decisions-") +
+      pack.split +
+      ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     setDirty(false);
@@ -273,9 +288,9 @@ export default function Queue() {
             </span>
             <h2>Open a private review file</h2>
             <p>
-              Start with the development set. Check each question against its
-              reference result and SQL, or review the expected response for
-              questions that need no query.
+              For Task 16, open review-expansion-dev.json first. Check each
+              question against its reference result and SQL, or review the
+              expected response for questions that need no query.
             </p>
             <button className={s.primary} onClick={() => file.current?.click()}>
               <Upload />
@@ -429,7 +444,10 @@ export default function Queue() {
                     ) : (
                       <>
                         <h3>Expected response</h3>
-                        <p>{expected[current.type]} No SQL should run.</p>
+                        <p>
+                          {current.guidance} {expected[current.type]} No SQL
+                          should run.
+                        </p>
                       </>
                     )}
                     <label className={s.comment}>

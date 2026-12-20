@@ -12,3 +12,8 @@ next-env.d.ts
 /data/generated/
 
 /api/baseline-*.json
+
+# Private owner review materials
+/evals/candidates.jsonl
+review-expansion-*.json
+decisions-*.json

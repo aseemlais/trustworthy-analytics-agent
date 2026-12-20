@@ -115,3 +115,46 @@ def test_private_review_packs():
                 == bool(c["expected"])
                 == (c["type"] == "answerable")
             )
+
+
+def test_expansion_manifest():
+    import candidate_pack
+    import review_pack
+
+    original = json.loads(review_pack.MANIFEST.read_text())
+    expansion = json.loads(candidate_pack.DIGESTS.read_text())
+    assert set(expansion) == {"dev", "test"}
+    assert len(set(original.values()) | set(expansion.values())) == 4
+    assert all(len(bytes.fromhex(digest)) == 32 for digest in expansion.values())
+
+
+def test_candidate_validation(tmp_path, monkeypatch):
+    import candidate_pack
+
+    path = tmp_path / "draft.jsonl"
+    monkeypatch.setattr(candidate_pack, "SOURCE", path)
+    cases = [
+        {
+            "id": f"q{i:03}",
+            "question": f"Example {i}?",
+            "split": "dev" if i < 137 else "test",
+            "verified_by_human": False,
+            "type": "ambiguous",
+            "gold_sql": None,
+        }
+        for i in range(41, 201)
+    ]
+
+    def save():
+        path.write_text("".join(json.dumps(case) + "\n" for case in cases))
+
+    save()
+    assert candidate_pack.candidates() == cases
+    cases[0]["verified_by_human"] = True
+    save()
+    with pytest.raises(ValueError):
+        candidate_pack.candidates()
+    cases[0].update(verified_by_human=False, question=" EXAMPLE 42.")
+    save()
+    with pytest.raises(ValueError, match="Duplicate"):
+        candidate_pack.candidates()

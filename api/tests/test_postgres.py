@@ -240,3 +240,12 @@ def check_benchmark(reader):
                 checked += 1
     print(f"Matched {len(TABLES)} Neon tables and {checked} reference results")
     assert checked == 26
+    # The public checkout has no access to the private owner review material.
+    import candidate_pack
+
+    if candidate_pack.SOURCE.is_file():
+        packs = candidate_pack.build()
+        assert review_pack.manifest(packs) == json.loads(
+            candidate_pack.DIGESTS.read_text()
+        )
+        print("Reproduced both private expansion packs")
