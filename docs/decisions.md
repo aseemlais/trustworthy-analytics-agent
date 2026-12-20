@@ -105,3 +105,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Use separate private development and test files with public SHA-256 digests. Embedding the cases in the deployed bundle would reveal held-out material. The digest identifies the exact pack and cannot authenticate the reviewer.
 - Keep notes in tab memory with explicit export and restore. Automatic browser storage could expose comments on a shared device. A server inbox would require additional access controls.
 - Retain the verified Neon references and flag regenerated local differences. Silently substituting local values would change the baseline before the owner reviews it.
+
+## Task 14.2 — Benchmark approval
+
+- Record owner decisions on the official question records. Keep original run reports intact because rewriting them would blur the distinction between review time and evaluation time.
+- Preserve the original version 1 review packs and digests so prior exports can still be restored. Their embedded verification flag describes the blank worksheet at generation time. The official flag lives in evals/questions.jsonl.
+- Keep q020 and q021 as out-of-scope checks after explicit owner confirmation. Changing them to answerable would reward unsupported claims.

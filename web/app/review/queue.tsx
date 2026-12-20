@@ -244,7 +244,7 @@ export default function Queue() {
                 ? (pack.split === "dev" ? "Development" : "Held-out test") +
                   " · " +
                   pack.snapshot
-                : "Check benchmark references before approval."}
+                : "Review a private copy of the benchmark references."}
             </p>
           </div>
           {pack && (

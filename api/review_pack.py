@@ -62,6 +62,8 @@ def build():
         packs[case["split"]].append(
             {
                 **case,
+                # Version 1 packs predate approval. Preserve their exact bytes for Restore.
+                "verified_by_human": False,
                 "local_differs": key in audit["local_differences"],
                 "gold_sql": sql,
                 "expected": results,

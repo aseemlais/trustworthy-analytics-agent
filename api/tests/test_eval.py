@@ -20,7 +20,7 @@ def test_dataset():
         "out_of_scope",
     }
     for q in cases:
-        assert isinstance(q["verified_by_human"], bool)
+        assert q["verified_by_human"] is True
         assert bool(q.get("gold_sql")) == (q["type"] == "answerable")
         if q.get("gold_sql"):
             sql = validate_sql(q["gold_sql"])

@@ -1,6 +1,6 @@
 # Week 1 question review
 
-Owner review pending. These are reference results on the local seed 42 database. Verify each metric, filter, grouping and sort order before approving the matching JSONL entry. Keep test cases separate from prompt development.
+The owner approved all 40 references in Task 14.2. All 26 SQL results matched the Neon snapshot. A fresh local seed-42 build differed on 21 results. See review-check.json for affected IDs. Keep test cases separate from prompt development.
 
 ## q001 · dev · answerable
 

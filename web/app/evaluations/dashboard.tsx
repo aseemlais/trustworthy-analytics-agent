@@ -176,7 +176,7 @@ export default function Dashboard() {
             <h1>Evaluations</h1>
             <p>
               <FlaskConical size={16} />
-              Provisional · Reference answers await owner review
+              Owner approved all 40 benchmark references
               <Link className="trace-link" href="/review">
                 Review Queue
               </Link>
