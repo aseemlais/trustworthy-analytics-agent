@@ -122,7 +122,7 @@ def evaluate(cases, pause=0, checkpoint=None):
     return {"overall": summary(results), **groups, "results": results}
 
 
-APPROVED_SHA = "0f66ffbab709c13d220f7bc54804b021ba1e239c2b621ff1a5f40191ed5928e9"
+APPROVED_SHA = "1f06838cffb8d406d742d684da4b612def8b176c117661895b8b0d24c76508e3"
 
 
 def approved_cases():

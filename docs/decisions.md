@@ -180,3 +180,13 @@ The empty scenario has dimensions and no transactions. Other scenarios cover
 missing returns, repeated lines and split refunds, date boundaries, ties, and a
 fully returned sale alongside excluded statuses. These checks never replace
 the frozen live benchmark.
+
+## Task 18.7 • Owner-approved reference revision
+
+Two development percentages now use NULLIF on the denominator. An empty
+population gives NULL because the percentage is undefined. A nonempty population
+with no matching events still gives zero. The private file digest in evaluate.py
+pins this revision. Only the two SQL fields changed. Keep historical Task 18
+results paired with the original edition and its original runner. Start new
+runs with the updated file and runner together to avoid mixing checkpoints.
+The scorer, held-out examples and production behavior remain unchanged.

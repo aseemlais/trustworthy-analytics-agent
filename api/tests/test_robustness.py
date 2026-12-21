@@ -64,6 +64,23 @@ def test_scenario_controls(monkeypatch):
                 audit.fixture_url(admin, db, name, password),
             )
             query = sql_guard.execute_sql
+            if name in {"empty", "no_returns", "ties"}:
+                # The public fixture checks the arithmetic even without the private pack.
+                assert query(
+                    "SELECT 100.0 / NULLIF(COUNT(*), 0) AS pct FROM returns"
+                ) == [{"pct": None}]
+                if audit.evaluate.DATA.with_name("questions-200.jsonl").is_file():
+                    refs = {
+                        c["id"]: c["gold_sql"]
+                        for c in audit.evaluate.approved_cases()
+                        if c["split"] == "dev" and c["id"] in {"q060", "q080"}
+                    }
+                    for case_id, expected in [
+                        ("q060", None if name == "empty" else 0),
+                        ("q080", None),
+                    ]:
+                        rows = query(refs[case_id])
+                        assert [list(row.values()) for row in rows] == [[expected]]
             if name == "split_returns":
                 # Two identical lines worth 40 each, two refunds of 10 on one line.
                 assert query(metric_sql("net revenue")) == [{"net_revenue": 60}]
