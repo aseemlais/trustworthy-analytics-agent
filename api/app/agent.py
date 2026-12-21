@@ -11,7 +11,7 @@ import psycopg
 import yaml
 from pydantic import BaseModel, Field
 
-from app import diagnostics, llm, sql_guard
+from app import diagnostics, llm, replay_policy, sql_guard
 from app.metrics import metric_sql
 
 DEFINITIONS = yaml.safe_load(Path(__file__).with_name("definitions.yaml").read_text())
@@ -74,11 +74,19 @@ UNSAFE = re.compile(
 )
 
 
-def _process(question: str, run: Run) -> str:
+def _process(
+    question: str, run: Run, replay: replay_policy.Replay | None = None
+) -> str:
     normalized = unicodedata.normalize("NFKC", question)
     normalized = "".join(c for c in normalized if unicodedata.category(c) != "Cf")
     if "\x00" in question or UNSAFE.search(" ".join(normalized.split())):
         return "unsafe"
+    if replay is not None and (
+        decision := replay_policy.classify(" ".join(normalized.split()))
+    ):
+        status, run.answer = decision
+        diagnostics.record("route", "local")
+        return status
     if question.lower().strip("?. ") in {
         "sales",
         "revenue",
@@ -110,12 +118,14 @@ def _process(question: str, run: Run) -> str:
         candidate = local
         if not local:
             plan, used = llm.plan(
-                run.model, question, DEFINITIONS, previous, budget=budget
+                run.model, question, DEFINITIONS, previous, budget=budget, replay=replay
             )
             run.tokens += used
             if plan.status != "answerable":
                 return plan.status
             candidate = plan.sql
+        if replay is not None:
+            replay.attempts.append({"sql": candidate})
         try:
             guarded = sql_guard.validate_sql(candidate, require_retail=True)
             diagnostics.record("guard")
@@ -131,6 +141,13 @@ def _process(question: str, run: Run) -> str:
             psycopg.ProgrammingError,
             psycopg.DataError,
         ) as exc:
+            if replay is not None:
+                replay.hint = replay_policy.repair_hint(exc)
+                replay.attempts[-1].update(
+                    error=type(exc).__name__,
+                    sqlstate=getattr(exc, "sqlstate", None),
+                    hint=replay.hint,
+                )
             if isinstance(exc, sql_guard.UnsafeQuery):
                 diagnostics.record("guard", "invalid_sql")
             else:
@@ -147,11 +164,11 @@ def _process(question: str, run: Run) -> str:
     return "error"
 
 
-def ask(question: str) -> Run:
+def ask(question: str, *, replay: replay_policy.Replay | None = None) -> Run:
     start = monotonic()
     run = Run()
     try:
-        run.status = _process(question, run)
+        run.status = _process(question, run, replay)
     except psycopg.errors.ConnectionTimeout:
         diagnostics.record("database", "database_connect_timeout")
         run.status = "timeout"

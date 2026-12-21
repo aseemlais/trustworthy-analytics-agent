@@ -137,3 +137,9 @@ Render runs a read-only sales-by-region check at startup. The process health end
 
 - Show the first available result for each case alongside a separate first-attempt view. Include errors as misses. Repeating incorrect answers until correct would bias evaluation.
 - Preserve the 40-case historical reports. The public expansion snapshot contains selected outcome metadata only. Do not infer specific SQL mistakes from a mismatch status.
+
+## Task 18.5 — Private diagnostic replay
+
+- Require the frozen development selection digest and opt in through the local runner. Keep the HTTP path and historical reports on the existing policy. A full retry would mix diagnosis with benchmark scoring.
+- Use fixed feedback for guard rejections and PostgreSQL error codes. Raw exception messages can contain sensitive data. Capture diagnostic rows locally for synthetic cases only, outside application storage and tracing.
+- Clarify geography and ranking criteria before SQL generation and classify schema changes locally. Check these targeted fixes separately from fresh generalization tests.

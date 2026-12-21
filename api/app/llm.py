@@ -16,6 +16,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.diagnostics import record
+from app.replay_policy import SQL_GUIDE, Replay
 from app.sql_guard import COLUMNS
 
 
@@ -110,6 +111,7 @@ def plan(
     previous: str = "",
     *,
     budget: Budget | None = None,
+    replay: Replay | None = None,
 ) -> tuple[Plan, int]:
     system = f"""Classify the retail question. Return only JSON with status
 (answerable, ambiguous, unsafe, out_of_scope) and sql (empty unless answerable).
@@ -119,6 +121,8 @@ PostgreSQL SELECT with distinct descriptive aliases. No system tables, locks,
 recursive queries or external functions. Use explicit dates and numeric metrics.
 Schema: {COLUMNS}. Definitions: {definitions}.
 If previous_sql is supplied, it failed validation or execution. Correct it."""
+    if replay is not None:
+        system += SQL_GUIDE + replay.hint
     prompt = json.dumps({"question": question, "previous_sql": previous})
     key = (model, system, prompt)
     with _lock:
