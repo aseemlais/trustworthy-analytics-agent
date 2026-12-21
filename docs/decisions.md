@@ -155,3 +155,28 @@ a model query. The guide also distinguishes missing periods from sales without
 returns and scopes groups to qualifying dates. Broader interpretations of missing
 groups depend on the question. Keep the approved scorer and public behavior
 unchanged. Treat alternate-data checks as diagnostics and keep examples private.
+
+## Task 18.7 • Development robustness
+
+Replay saved SQL on isolated PostgreSQL fixtures instead of spending model quota
+on repeated generation. This separates data sensitivity from model variability.
+The suite selects approved answerable development cases, uses the normal reader
+guard and scorer, and separates reference errors from candidate failures.
+A reference that executes may still have incorrect semantics. Keep local SQL,
+previous model attempts and human edits separate. A display check compares
+rendered summaries and chart fields with returned cells, independent of score.
+
+From api on Linux with PostgreSQL binaries on PATH and the private approved
+benchmark in evals, run
+
+```sh
+PYTHONPATH=.. uv run --frozen python robustness.py /tmp/diagnostic.json
+```
+
+An optional `--candidates /private/path.json` accepts a JSON object with
+`saved` and/or `manual` maps from development IDs to SQL strings. Keep both files
+outside source control. The script generates a new socket-only local cluster.
+The empty scenario has dimensions and no transactions. Other scenarios cover
+missing returns, repeated lines and split refunds, date boundaries, ties, and a
+fully returned sale alongside excluded statuses. These checks never replace
+the frozen live benchmark.
