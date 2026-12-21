@@ -52,3 +52,21 @@ test("local import accepts full splits and discards extra fields", () => {
   assert.throws(() => read(data.retry));
   assert.throws(() => read(dev.map((r) => ({ ...r, tokens: -1 }))));
 });
+import full from "../app/evaluations/task18.json" with { type: "json" };
+test("Task 18 preserves scored misses and resolves service failures only", () => {
+  const before = align(full.resolved, full.first);
+  assert.equal(before.length, 200);
+  assert.equal(summary(before).available, 106);
+  assert.equal(summary(before).passed, 92);
+  assert.equal(summary(full.resolved).passed, 168);
+  assert.equal(summary(full.resolved).available, 200);
+  assert.equal(
+    summary(full.resolved.filter((r) => r.split === "test")).accuracy,
+    80,
+  );
+  before.forEach((r, i) => {
+    if (!["unavailable", "timeout"].includes(r.status))
+      assert.deepEqual(full.resolved[i], r);
+  });
+  assert.equal(align(full.rules, before).length, 200);
+});

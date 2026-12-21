@@ -132,3 +132,8 @@ Render runs a read-only sales-by-region check at startup. The process health end
 
 - Preserve first attempts and store retries separately. Skip completed cases even when they failed scoring. Replaying all failed questions would bias the score.
 - Use bounded batches and stop on unresolved service failures. A fixed delay alone cannot prevent daily quota exhaustion. Bind the checkpoint to the source report and replace it atomically after each case.
+
+## Task 18 — Reporting completed recovery
+
+- Show the first available result for each case alongside a separate first-attempt view. Include errors as misses. Repeating incorrect answers until correct would bias evaluation.
+- Preserve the 40-case historical reports. The public expansion snapshot contains selected outcome metadata only. Do not infer specific SQL mistakes from a mismatch status.

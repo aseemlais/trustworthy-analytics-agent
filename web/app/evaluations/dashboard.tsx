@@ -11,6 +11,7 @@ import {
   Sparkles,
   CheckCheck,
 } from "lucide-react";
+import full from "./task18.json";
 import data from "./reports.json";
 import { align, summary, unavailable, importReport, type Row } from "./metrics";
 import s from "../control-room/room.module.css";
@@ -42,10 +43,12 @@ function diagnosis(r: Row, rules: boolean) {
         : "Service unavailable";
   if (r.status === "ok" && r.type === "answerable")
     return "Query ran · result mismatch";
-  return "Unexpected response";
+  return r.status === "error"
+    ? "Processing error"
+    : "Returned " + r.status.replaceAll("_", " ");
 }
 export default function Dashboard() {
-  const [key, setKey] = useState("live"),
+  const [key, setKey] = useState("resolved"),
     [split, setSplit] = useState("all"),
     [filter, setFilter] = useState("miss"),
     [category, setCategory] = useState("all"),
@@ -58,6 +61,27 @@ export default function Dashboard() {
     string,
     { name: string; rows: Row[]; base: Row[]; against: string; rules: boolean }
   > = {
+    resolved: {
+      name: "Task 18 · After recovery",
+      rows: full.resolved,
+      base: full.first,
+      against: "first attempts",
+      rules: false,
+    },
+    first: {
+      name: "Task 18 · First attempts",
+      rows: full.first,
+      base: full.rules,
+      against: "Task 18 rules",
+      rules: false,
+    },
+    rules18: {
+      name: "Task 18 · Rules only",
+      rows: full.rules,
+      base: full.first,
+      against: "first attempts",
+      rules: true,
+    },
     live: {
       name: "Task 7 · Live",
       rows: data.live,
@@ -87,14 +111,24 @@ export default function Dashboard() {
       rules: false,
     },
   };
+  const expanded = (local?.rows.length ?? 0) > 40;
   if (local)
     reports.local = {
       name: "Imported · " + local.mode,
       rows: local.rows,
-      base: (local.mode === "live" ? data.live : data.baseline).filter((r) =>
-        local.rows.some((x) => r.id === x.id),
-      ),
-      against: "Task 7 " + local.mode,
+      base: (expanded
+        ? local.mode === "live"
+          ? full.resolved
+          : full.rules
+        : local.mode === "live"
+          ? data.live
+          : data.baseline
+      ).filter((r) => local.rows.some((x) => r.id === x.id)),
+      against: expanded
+        ? local.mode === "live"
+          ? "Task 18 after recovery"
+          : "Task 18 rules"
+        : "Task 7 " + local.mode,
       rules: local.mode === "rules",
     };
   const report = reports[key];
@@ -176,7 +210,7 @@ export default function Dashboard() {
             <h1>Evaluations</h1>
             <p>
               <FlaskConical size={16} />
-              200 references approved · Scores cover the original 40
+              200 approved cases · Earlier reports cover 40
               <Link className="trace-link" href="/review">
                 Review Queue
               </Link>
@@ -209,7 +243,13 @@ export default function Dashboard() {
                 if (!f) return;
                 try {
                   if (f.size > 1000000) throw Error();
-                  const parsed = importReport(await f.text(), data.live);
+                  const source = await f.text();
+                  const parsed = importReport(
+                    source,
+                    JSON.parse(source)?.results?.length > 40
+                      ? full.first
+                      : data.live,
+                  );
                   setLocal(parsed);
                   change("local");
                 } catch {
@@ -256,11 +296,13 @@ export default function Dashboard() {
           <p>
             {key === "local"
               ? "Local file · stays in this tab"
-              : report.rules
-                ? "Model disabled · unavailable includes unsupported questions"
-                : key === "retry"
-                  ? "Two development retries · excluded from original scores"
-                  : "Historical results · openai/gpt-oss-120b"}
+              : key === "resolved"
+                ? "First available outcome per case · Only service failures retried · openai/gpt-oss-120b"
+                : report.rules
+                  ? "Model disabled · unavailable includes unsupported questions"
+                  : key === "retry"
+                    ? "Two development retries · excluded from original scores"
+                    : "Historical results · openai/gpt-oss-120b"}
           </p>
         </div>
         <div className={s.stats + " " + e.cards}>
@@ -460,9 +502,9 @@ export default function Dashboard() {
         <p className={e.foot}>
           Accuracy includes every case in the selected split. Availability
           excludes timeouts and unavailable responses. Changes in rates use
-          percentage points (pp). Latency and tokens include all attempts in the
-          selected report. Open an evaluator JSON file for a private comparison
-          in this tab.
+          percentage points (pp). Latency and tokens cover only the selected
+          outcomes in the selected report. Open an evaluator JSON file for a
+          private comparison in this tab.
         </p>
       </main>
     </>

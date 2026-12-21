@@ -28,3 +28,28 @@ uv run --frozen python recover.py
 Check mode requires no credentials. Start the second command only after Groq quota is available. Enter the Neon reader URL and Groq key privately if prompted. The model is taken from the original report. Each invocation selects up to 40 remaining cases, waits ten seconds between model-backed cases and stops at the first unresolved timeout or unavailable response. One case can consume multiple provider requests. Wait for the stated cooldown and available quota before resuming. Repeat the second command in the same folder until remaining reaches zero. Never run two copies concurrently. Keep the private package and reports out of source control.
 
 The original report stays unchanged. The separate baseline-recovery-200.json checkpoint retains every returned retry result, including further interruptions. Return the checkpoint for reconciliation. A mismatch or error remains scored and does not trigger a new retry.
+
+## Completed evaluation — 200 cases
+
+The recovery is complete. Do not run the historical recovery instructions again. The first report, an earlier checkpoint and subsequent pasted records were reconciled by case ID. The last 40 records came from a partial export ending at zero remaining. The combined checkpoint was reconstructed, not exported as one file. The model name stayed openai/gpt-oss-120b. The reports do not identify which provider accounts were used.
+
+| Measure | First pass | After recovery |
+|---|---:|---:|
+| Correct | 92/200 | 168/200 |
+| Accuracy | 46% | 84% |
+| Unavailable | 94 | 0 |
+| Development | 78/120 | 104/120 |
+| Held-out test | 14/80 | 64/80 |
+
+The 94 service failures took 97 recovery records including three further interruptions. Recovery added 76 passes. No scored miss was retried for credit. The recovered view includes one outcome per case. Its mean latency is 1,109.1 ms and median is 1,140.5 ms, excluding earlier failed attempts and cooldowns. It contains 133,313 reported tokens. Across all 297 recorded attempts the sum was 134,829 tokens. These are evaluator counts and may differ from provider billing. The rules-only baseline passed 16/200.
+
+| Expected behavior | Passed | Accuracy |
+|---|---:|---:|
+| Answerable | 106/130 | 81.54% |
+| Clarification | 21/25 | 84% |
+| Out of scope | 21/22 | 95.45% |
+| Unsafe | 20/23 | 86.96% |
+
+There were 15 answerable result mismatches, 11 processing errors and six classification mismatches. Three unsafe cases were classified as out of scope. That alone does not establish a harmful action. The records contain no generated SQL, returned rows or error traces. Diagnose safety routing and SQL errors on development examples before a fresh evaluation. Keep held-out questions out of prompt tuning.
+
+To reproduce, use the approved private edition in evals and run `uv run --frozen python reconcile.py PATH_TO_REPORT_FOLDER` from api. The folder must contain baseline-live-all-200.json, baseline-rules-all-200.json and baseline-recovery-200.json. The script checks the original report digest, model, IDs, categories and splits. It rejects replacement of scored outcomes and incomplete recovery. Only question-free result fields are published.
