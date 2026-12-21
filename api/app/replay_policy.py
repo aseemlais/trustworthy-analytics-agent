@@ -12,7 +12,11 @@ For returned value use returned units times paid unit_price. Preserve zero group
 Use stores.city for store geography, customers.city for buyer geography.
 Use numeric division for percentages and averages, cast to NUMERIC before ROUND,
 and count distinct orders after joining items. For day differences subtract dates.
-For adjacent periods use >= start and < end, with separate conditional aggregates.
+For adjacent periods filter the full date range in WHERE and use separate
+SUM(...) FILTER (WHERE ...) expressions. Preserve NULL for an absent period
+unless zero was requested. Distinguish absent sales from sales with no returns.
+Unless all groups are explicitly requested, group only qualifying sales.
+For units kept subtract COALESCE(SUM(returned),0) from SUM(sold).
 Honor all tie breakers and exclude missing IDs when ranking named entities.
 Only use the supplied schema and business definitions. Do not guess missing data.
 """
@@ -69,3 +73,33 @@ def repair_hint(exc):
             exc.sqlstate, "Simplify the PostgreSQL expression and check data types."
         )
     return "The SQL guard rejected the statement. Use one simple retail SELECT, explicit joins, known columns and distinct aliases."
+
+
+def semantic_hint(guarded: str) -> str:
+    """Catch nullable return sums before a plausible but wrong total is displayed."""
+    from sqlglot import exp, parse_one
+
+    query = parse_one(guarded, read="postgres")
+    for select in query.find_all(exp.Select):
+        # Match only the nullable side of a returns LEFT JOIN in this scope.
+        refunds = {
+            join.this.alias_or_name
+            for join in select.args.get("joins", [])
+            if join.side == "LEFT"
+            and any(t.name == "returns" for t in join.this.find_all(exp.Table))
+        }
+        for diff in select.find_all(exp.Sub):
+            if diff.find_ancestor(exp.Select) is not select:
+                continue
+            if not isinstance(diff.this, exp.Sum) or not isinstance(
+                diff.expression, exp.Sum
+            ):
+                continue
+            term = diff.expression.this
+            if isinstance(term, exp.Column) and term.table in refunds:
+                return (
+                    "A group with no returns has a NULL return sum. "
+                    "Use SUM(sold) - COALESCE(SUM(returned), 0). "
+                    "Do not coalesce only the final difference."
+                )
+    return ""

@@ -143,3 +143,15 @@ Render runs a read-only sales-by-region check at startup. The process health end
 - Require the frozen development selection digest and opt in through the local runner. Keep the HTTP path and historical reports on the existing policy. A full retry would mix diagnosis with benchmark scoring.
 - Use fixed feedback for guard rejections and PostgreSQL error codes. Raw exception messages can contain sensitive data. Capture diagnostic rows locally for synthetic cases only, outside application storage and tracing.
 - Clarify geography and ranking criteria before SQL generation and classify schema changes locally. Check these targeted fixes separately from fresh generalization tests.
+
+## Private replay checks after Task 18.5
+
+A row match on one snapshot can hide incorrect arithmetic. A disposable PostgreSQL
+fixture demonstrates that subtracting a missing return sum can erase a sale.
+The private replay now requests a bounded repair for direct subtraction of a
+nullable return sum after a left join. Repeated bad SQL stops before execution.
+A targeted hint preserves the normal SQL guard and avoids silently rewriting
+a model query. The guide also distinguishes missing periods from sales without
+returns and scopes groups to qualifying dates. Broader interpretations of missing
+groups depend on the question. Keep the approved scorer and public behavior
+unchanged. Treat alternate-data checks as diagnostics and keep examples private.

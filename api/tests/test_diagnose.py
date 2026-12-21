@@ -82,3 +82,40 @@ def test_resume(tmp_path, monkeypatch):
         diagnose.replay_cases([{"id": "a"}, {"id": "b"}])
     assert calls == ["a", "b", "b"]
     assert json.loads(diagnose.OUTPUT.read_text())["remaining"] == 0
+
+
+@pytest.mark.parametrize("corrected", [True, False])
+def test_nullable_returns_repair(monkeypatch, corrected):
+    monkeypatch.setenv("GROQ_MODEL", "fake")
+    monkeypatch.setenv("GROQ_API_KEY", "fake")
+    query = """SELECT {} AS kept FROM order_items i
+        LEFT JOIN (SELECT order_item_id, SUM(quantity) AS qty
+        FROM returns GROUP BY order_item_id) f ON f.order_item_id=i.order_item_id"""
+    bad = query.format("COALESCE(SUM(i.quantity) - SUM(f.qty), 0)")
+    good = query.format("SUM(i.quantity) - COALESCE(SUM(f.qty), 0)")
+    plan = Mock(
+        side_effect=[
+            (llm.Plan(status="answerable", sql=sql), 1)
+            for sql in (bad, good if corrected else bad)
+        ]
+    )
+    monkeypatch.setattr(llm, "plan", plan)
+    execute = Mock(return_value=[{"kept": 7}])
+    monkeypatch.setattr(sql_guard, "execute_sql", execute)
+    replay = replay_policy.Replay()
+    result = agent.ask("How many items did buyers keep?", replay=replay)
+    assert "COALESCE" in replay.attempts[0]["hint"]
+    assert plan.call_count == 2
+    if corrected:
+        execute.assert_called_once_with(good)
+        assert result.answer == "kept = 7"
+    else:
+        execute.assert_not_called()
+        assert result.status == "error" and not result.rows
+
+
+def test_unrelated_subtraction():
+    guarded = sql_guard.validate_sql(
+        "SELECT SUM(list_price) - SUM(unit_cost) AS gap FROM products"
+    )
+    assert not replay_policy.semantic_hint(guarded)

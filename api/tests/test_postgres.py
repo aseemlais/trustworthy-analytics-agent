@@ -83,6 +83,7 @@ def test_retail_reader(monkeypatch):
                     with pytest.raises(TimeoutError):
                         execute_sql("SELECT count(*) AS n FROM orders")
                 assert execute_sql("SELECT count(*) AS n FROM orders") == [{"n": 50000}]
+                check_missing_returns(admin)
                 check_diagnostics(admin, tmp, monkeypatch)
         finally:
             subprocess.run([*ctl, "stop"], check=True)
@@ -249,3 +250,22 @@ def check_benchmark(reader):
             candidate_pack.DIGESTS.read_text()
         )
         print("Reproduced both private expansion packs")
+
+
+def check_missing_returns(admin):
+    from app.replay_policy import semantic_hint
+    from app.sql_guard import execute_sql, validate_sql
+
+    # The disposable cluster now has one sale with no matching returns.
+    admin.execute("""
+        INSERT INTO order_items VALUES (900001, 1, 1, 7, 12.00)
+    """)
+    sql = """SELECT {} AS kept FROM order_items i
+        LEFT JOIN returns r ON i.order_item_id=r.order_item_id
+        WHERE i.order_item_id=900001"""
+    wrong = sql.format("COALESCE(SUM(i.quantity)-SUM(r.quantity),0)")
+    right = sql.format("SUM(i.quantity)-COALESCE(SUM(r.quantity),0)")
+    assert execute_sql(wrong) == [{"kept": 0}]
+    assert execute_sql(right) == [{"kept": 7}]
+    assert semantic_hint(validate_sql(wrong))
+    assert not semantic_hint(validate_sql(right))

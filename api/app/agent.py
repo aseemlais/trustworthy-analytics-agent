@@ -128,6 +128,18 @@ def _process(
             replay.attempts.append({"sql": candidate})
         try:
             guarded = sql_guard.validate_sql(candidate, require_retail=True)
+            if (
+                replay is not None
+                and not local
+                and (hint := replay_policy.semantic_hint(guarded))
+            ):
+                replay.hint = hint
+                replay.attempts[-1].update(error="NullableReturnSum", hint=hint)
+                diagnostics.record("guard", "invalid_sql")
+                if candidate == previous or budget.calls >= 3:
+                    return "error"
+                previous = candidate
+                continue
             diagnostics.record("guard")
             if (trace := diagnostics.current.get()) is not None:
                 trace.sql = guarded
