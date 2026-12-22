@@ -190,3 +190,18 @@ pins this revision. Only the two SQL fields changed. Keep historical Task 18
 results paired with the original edition and its original runner. Start new
 runs with the updated file and runner together to avoid mixing checkpoints.
 The scorer, held-out examples and production behavior remain unchanged.
+
+## Task 18.8 • Local provider pilot
+
+The owner approved NVIDIA trial and Gemini free-tier exploration. Use fixed
+provider endpoints and a hidden prompt per provider. Discover Gemini Flash Lite
+IDs at runtime because availability depends on the project. The operator checks
+free-tier eligibility before invoking a model. Keep this path outside the HTTP
+app. Use one attempt per case, with six seconds between responses and subsequent
+calls. A checkpoint permits a manual resume after provider interruptions.
+No SQL repairs or local routes are used so model format failures stay visible.
+Compare answerable rows through the existing read-only guard and scorer. Only
+check classification for the other cases. Store status, timing, numeric usage
+and selected quota headers. Discard model output, reasoning and database rows.
+Five calls cannot establish sustained throughput, daily quota or benchmark
+accuracy. The full benchmark remains separate.

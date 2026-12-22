@@ -135,7 +135,7 @@ def approved_cases():
     return [json.loads(line) for line in raw.splitlines()]
 
 
-def configure(rules_only):
+def configure_reader(rules_only=False):
     if not os.getenv("RETAIL_READER_DATABASE_URL"):
         os.environ["RETAIL_READER_DATABASE_URL"] = getpass(
             "Reader URL (hidden): "
@@ -157,6 +157,11 @@ def configure(rules_only):
             raise SystemExit(
                 "Use the Neon retail_reader URL for neondb with TLS enabled."
             )
+
+
+def configure(rules_only):
+    configure_reader(rules_only)
+    if not rules_only:
         for key, prompt in [("GROQ_MODEL", input), ("GROQ_API_KEY", getpass)]:
             if not os.getenv(key):
                 os.environ[key] = prompt(key + " > ").strip()
