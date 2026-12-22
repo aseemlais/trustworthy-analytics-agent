@@ -228,3 +228,19 @@ recorded and rejected before execution even if a provider eventually succeeds.
 Network retries and SQL repairs share three attempts. Return quota errors to the
 caller immediately so a future batch runner can apply its own cooldown. Keep
 numeric request metadata separate from private SQL and raw reasoning.
+
+## Task 19.2 • Matched batch evaluation
+
+Use one directory per benchmark digest, provider, model and reasoning option.
+Store one atomic checkpoint after every scored agent invocation. Keep the
+original and later outcomes together so a recovery cannot erase an outage.
+Retry only interrupted cases, never valid mismatches or model format errors.
+Pause on quota, access and reader interruptions. Retry the blocked case before
+new cases on restart. Bound ordinary transient recovery to one additional pass.
+Charge spacing for each provider call outside measured agent latency.
+
+Save only development SQL candidates in the private checkpoint and replay file.
+Keep report exports free of prompts, SQL, rows and credentials. Use separate
+first and latest views of the existing score. Require identical case membership
+and recomputed totals before comparing complete reports. Exclude partial runs
+rather than ranking models on different subsets. No automatic provider fallback.
