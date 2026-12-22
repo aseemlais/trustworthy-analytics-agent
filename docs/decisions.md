@@ -205,3 +205,11 @@ check classification for the other cases. Store status, timing, numeric usage
 and selected quota headers. Discard model output, reasoning and database rows.
 Five calls cannot establish sustained throughput, daily quota or benchmark
 accuracy. The full benchmark remains separate.
+
+## Task 18.8 • NVIDIA 404 diagnostic
+
+A 404 on the first chat request left every case pending. Check the authenticated
+catalog separately before trying a minimal chat without optional thinking
+parameters. A listing alone does not guarantee inference access. If catalog
+discovery itself returns 404 or 405, probe chat separately. Never substitute
+another model or save raw response bodies. This diagnostic needs no database.

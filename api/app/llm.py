@@ -317,3 +317,60 @@ Schema {COLUMNS}. Definitions {definitions}. {SQL_GUIDE}"""
         RecursionError,
     ):
         return None, info | {"status": "invalid_response"}
+
+
+def nvidia_check(client, model, key):
+    """Probe the catalog and a minimal chat without exposing provider messages."""
+    import re
+
+    headers = {"Authorization": "Bearer " + key}
+    root = "https://integrate.api.nvidia.com/v1"
+    result = {}
+    try:
+        r = client.get(root + "/models", headers=headers)
+        result["catalog_http"] = r.status_code
+        if r.status_code == 200:
+            names = {entry["id"] for entry in r.json()["data"]}
+            result["listed"] = model in names
+            result["related"] = sorted(
+                n
+                for n in names
+                if re.fullmatch(r"nvidia/[a-z0-9.-]*nemotron[a-z0-9.-]{1,80}", n)
+            )[:30]
+            if model not in names:
+                return result
+        elif r.status_code not in (404, 405):
+            return result
+        r = client.post(
+            root + "/chat/completions",
+            headers=headers,
+            json={
+                "model": model,
+                "messages": [{"role": "user", "content": "Reply OK."}],
+                "max_tokens": 128,
+                "stream": False,
+            },
+        )
+        result["chat_http"] = r.status_code
+        if r.status_code == 200:
+            result["chat_choices"] = bool(r.json().get("choices"))
+        elif r.status_code == 404:
+            body = r.text[:4096].lower()
+            result["hint"] = (
+                "model_lookup"
+                if any(
+                    s in body
+                    for s in (
+                        "model_not_found",
+                        "model not found",
+                        "unknown model",
+                        "no such model",
+                    )
+                )
+                else "unspecified_404"
+            )
+    except httpx.RequestError:
+        result["error"] = "network"
+    except (ValueError, TypeError, KeyError, AttributeError):
+        result["error"] = "unexpected_response"
+    return result

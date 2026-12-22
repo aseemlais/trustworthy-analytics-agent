@@ -79,3 +79,29 @@ def test_rejected_sql(monkeypatch):
         )
         == "guard_rejected"
     )
+
+
+@pytest.mark.parametrize("listed", [True, False])
+def test_nvidia_lookup(listed):
+    def reply(req):
+        assert req.headers["authorization"] == "Bearer secret"
+        if req.method == "GET":
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": "nvidia/nemotron-test"
+                            if listed
+                            else "nvidia/nemotron-other"
+                        }
+                    ]
+                },
+            )
+        assert listed and req.url.path == "/v1/chat/completions"
+        return httpx.Response(404, text="model_not_found secret")
+
+    with httpx.Client(transport=httpx.MockTransport(reply)) as client:
+        report = llm.nvidia_check(client, "nvidia/nemotron-test", "secret")
+    assert report["listed"] == listed and "secret" not in str(report)
+    assert report.get("hint") == ("model_lookup" if listed else None)

@@ -84,7 +84,7 @@ def run(client, provider, model, key, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("provider", choices=["nvidia", "gemini"])
+    parser.add_argument("provider", choices=["nvidia", "gemini", "nvidia-check"])
     provider = parser.parse_args().provider
     warnings.simplefilter("error", GetPassWarning)
     key = getpass(f"{provider} free-tier API key (hidden): ").strip()
@@ -110,7 +110,18 @@ def main():
                 return
             model = models[int(choice) - 1]
         else:
-            model = os.environ["NVIDIA_MODEL"]
+            model = os.environ["NVIDIA_MODEL"].strip()
+            if not re.fullmatch(r"nvidia/nemotron[a-z0-9.-]+", model):
+                raise SystemExit("Check NVIDIA_MODEL.")
+            if provider == "nvidia-check":
+                report = llm.nvidia_check(client, model, key)
+                report["model"] = model
+                Path("pilot-nvidia-check.json").write_text(json.dumps(report, indent=2))
+                print(
+                    "Saved pilot-nvidia-check.json",
+                    {k: v for k, v in report.items() if k != "related"},
+                )
+                return
         print("Testing", model)
         run(client, provider, model, key, Path(f"pilot-{provider}.json"))
 
