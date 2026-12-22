@@ -213,3 +213,18 @@ catalog separately before trying a minimal chat without optional thinking
 parameters. A listing alone does not guarantee inference access. If catalog
 discovery itself returns 404 or 405, probe chat separately. Never substitute
 another model or save raw response bodies. This diagnostic needs no database.
+
+## Task 19.1 • Explicit evaluation provider
+
+Pass a validated provider and model into the local agent. Keep the public
+endpoint and historical runner on their existing Groq path. A single comparison
+case must never switch providers or reuse a cached plan because either would
+confound latency and attribution. All selected providers use the private replay
+policy, the same prompt, a 4096-token generation cap and the existing read-only
+guard. Provider-specific JSON and reasoning options reflect their APIs.
+
+Use the same 27-second planning budget for each provider. Slow replies are
+recorded and rejected before execution even if a provider eventually succeeds.
+Network retries and SQL repairs share three attempts. Return quota errors to the
+caller immediately so a future batch runner can apply its own cooldown. Keep
+numeric request metadata separate from private SQL and raw reasoning.

@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 import psycopg
 
 from app.agent import ask
+from app.replay_policy import Replay
 from app.sql_guard import MAX_ROWS, execute_sql
 
 DATA = Path(__file__).resolve().parents[1] / "evals" / "questions.jsonl"
@@ -84,7 +85,7 @@ def summary(results):
     }
 
 
-def evaluate(cases, pause=0, checkpoint=None):
+def evaluate(cases, pause=0, checkpoint=None, *, target=None):
     # Fail before spending model quota if a reference query is unusable.
     references = {}
     for case in cases:
@@ -95,7 +96,11 @@ def evaluate(cases, pause=0, checkpoint=None):
             references[case["id"]] = rows
     results = []
     for case in cases:
-        run = ask(case["question"])
+        if target:
+            replay = Replay()
+            run = ask(case["question"], target=target, replay=replay)
+        else:
+            run = ask(case["question"])
         passed = score(case, run, references.get(case["id"]))
         result = {
             "id": case["id"],
@@ -107,6 +112,11 @@ def evaluate(cases, pause=0, checkpoint=None):
             "latency_ms": run.latency_ms,
             "model": run.model,
         }
+        if target:
+            result.update(
+                provider=target.provider if run.model else "local",
+                requests=replay.requests,
+            )
         print(case["id"], "PASS" if passed else "FAIL", run.status, flush=True)
         results.append(result)
         if checkpoint and not checkpoint(result, run.answer):

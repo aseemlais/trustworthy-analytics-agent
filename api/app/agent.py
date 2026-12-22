@@ -75,7 +75,10 @@ UNSAFE = re.compile(
 
 
 def _process(
-    question: str, run: Run, replay: replay_policy.Replay | None = None
+    question: str,
+    run: Run,
+    replay: replay_policy.Replay | None = None,
+    target: llm.Target | None = None,
 ) -> str:
     normalized = unicodedata.normalize("NFKC", question)
     normalized = "".join(c for c in normalized if unicodedata.category(c) != "Cf")
@@ -103,14 +106,16 @@ def _process(
     if "last month" in question.lower():
         run.assumptions.append(f"Last month means {DEFINITIONS['last_month']}.")
     local = metric_sql(question)
-    diagnostics.record("route", "local" if local else "groq")
+    diagnostics.record(
+        "route", "local" if local else (target.provider if target else "groq")
+    )
     if not local:
-        run.model = os.getenv("GROQ_MODEL")
-        if not run.model or not os.getenv("GROQ_API_KEY"):
+        run.model = target.model if target else os.getenv("GROQ_MODEL")
+        if not target and (not run.model or not os.getenv("GROQ_API_KEY")):
             run.answer = "The AI service is unavailable. Try a built-in sales question."
             diagnostics.record("provider", "provider_config")
             return "unavailable"
-    budget = llm.Budget()
+    budget = llm.Budget(target=target)
     previous = ""
     for attempt in range(3):
         if attempt:
@@ -176,11 +181,21 @@ def _process(
     return "error"
 
 
-def ask(question: str, *, replay: replay_policy.Replay | None = None) -> Run:
+def ask(
+    question: str,
+    *,
+    replay: replay_policy.Replay | None = None,
+    target: llm.Target | None = None,
+) -> Run:
     start = monotonic()
     run = Run()
+    if target:
+        if replay is None:
+            replay = replay_policy.Replay()
+        elif replay.requests or replay.attempts or replay.hint:
+            raise ValueError("Use a fresh replay for each evaluation question")
     try:
-        run.status = _process(question, run, replay)
+        run.status = _process(question, run, replay, target)
     except psycopg.errors.ConnectionTimeout:
         diagnostics.record("database", "database_connect_timeout")
         run.status = "timeout"
@@ -192,7 +207,9 @@ def ask(question: str, *, replay: replay_policy.Replay | None = None) -> Run:
         run.status = "timeout"
     except llm.ModelUnavailable as exc:
         run.status = "unavailable"
-        if exc.reason == "provider_http_429":
+        if target and exc.reason in {"provider_truncated", "provider_invalid_response"}:
+            run.status = "error"
+        elif exc.reason == "provider_http_429":
             wait = "Please try again later."
             if exc.wait and exc.wait <= 86400:
                 wait = f"Try again in {math.ceil(exc.wait)} seconds."
@@ -215,5 +232,7 @@ def ask(question: str, *, replay: replay_policy.Replay | None = None) -> Run:
         diagnostics.record("classify", run.status)
     if run.status != "ok":
         run.answer = run.answer or MESSAGES[run.status]
+    if target:
+        run.tokens = sum(item.get("tokens") or 0 for item in replay.requests)
     run.latency_ms = round((monotonic() - start) * 1000)
     return run

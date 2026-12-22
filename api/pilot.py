@@ -66,7 +66,7 @@ def run(client, provider, model, key, path):
         info["valid_plan"] = plan is not None
         if plan:
             info["status"] = assess(case, plan, ref)
-        pause = info["status"] in {"http_error", "network_error"}
+        pause = info["status"] in {"http_error", "network_error", "timeout"}
         if pause:
             state["resume_after"] = time.time() + max(
                 info.get("retry_after") or 0, 60 if info.get("http") == 429 else 6

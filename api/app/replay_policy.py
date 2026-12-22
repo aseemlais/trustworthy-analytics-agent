@@ -26,6 +26,7 @@ Only use the supplied schema and business definitions. Do not guess missing data
 class Replay:
     attempts: list = field(default_factory=list)
     hint: str = ""
+    requests: list[dict] = field(default_factory=list)
 
 
 def classify(text):
