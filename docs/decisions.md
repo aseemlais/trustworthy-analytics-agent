@@ -270,3 +270,12 @@ a fixed numeric order for training. Infer table relationships from the schema
 because SQL is unavailable at routing time. Keep private development IDs separate
 from predictors. Defer model choice, thresholds and embeddings until the rule
 baseline can be evaluated. Leave the existing request path untouched.
+
+## Task 20.2 — Offline routing baseline
+
+Use a question-feature protocol and return weighted contributions so the
+selection can be inspected without logging prompts. A threshold of three
+routes an explicit period comparison or window cue to the strong model.
+Compare fixed choices on paired development runs before live integration.
+Keep the policy offline because the small aggregate gain hides weaker unsafe
+and ambiguous classification. No new security rules or scoring changes.
