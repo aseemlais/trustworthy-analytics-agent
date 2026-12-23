@@ -8,7 +8,7 @@ import batch
 import evaluate
 
 
-def comparison(reports, cases):
+def comparison(reports, cases, *, version=batch.VERSION):
     expected = {c["id"]: (c["split"], c["type"], c["difficulty"]) for c in cases}
     seen = set()
     for report in reports:
@@ -16,7 +16,7 @@ def comparison(reports, cases):
         if (
             key in seen
             or report["benchmark_sha256"] != evaluate.APPROVED_SHA
-            or report["version"] != batch.VERSION
+            or report["version"] != version
             or not report["complete"]
         ):
             raise ValueError("Duplicate, incomplete or incompatible report")

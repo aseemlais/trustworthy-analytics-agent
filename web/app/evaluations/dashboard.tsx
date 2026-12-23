@@ -11,6 +11,7 @@ import {
   Sparkles,
   CheckCheck,
 } from "lucide-react";
+import { Comparison, Robustness } from "./comparison";
 import full from "./task18.json";
 import data from "./reports.json";
 import { align, summary, unavailable, importReport, type Row } from "./metrics";
@@ -48,6 +49,7 @@ function diagnosis(r: Row, rules: boolean) {
     : "Returned " + r.status.replaceAll("_", " ");
 }
 export default function Dashboard() {
+  const [view, setView] = useState("Model comparison");
   const [key, setKey] = useState("resolved"),
     [split, setSplit] = useState("all"),
     [filter, setFilter] = useState("miss"),
@@ -210,302 +212,333 @@ export default function Dashboard() {
             <h1>Evaluations</h1>
             <p>
               <FlaskConical size={16} />
-              200 approved cases · Earlier reports cover 40
+              200 approved cases · 120 development · 80 held out
               <Link className="trace-link" href="/review">
                 Review Queue
               </Link>
             </p>
           </div>
-          <div className={s.tools}>
-            <select
-              aria-label="Benchmark report"
-              value={key}
-              onChange={(ev) => change(ev.target.value)}
+        </div>
+        <div className={e.views} role="group" aria-label="Evaluation view">
+          {[
+            "Model comparison",
+            "SQL robustness",
+            "Earlier reports & import",
+          ].map((v) => (
+            <button
+              key={v}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
             >
-              {Object.entries(reports).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-            <button onClick={() => file.current?.click()}>
-              <Upload size={16} />
-              Open JSON
+              {v}
             </button>
-            <input
-              type="file"
-              hidden
-              ref={file}
-              accept=".json"
-              onChange={async (ev) => {
-                const f = ev.target.files?.[0];
-                ev.target.value = "";
-                if (!f) return;
-                try {
-                  if (f.size > 1000000) throw Error();
-                  const source = await f.text();
-                  const parsed = importReport(
-                    source,
-                    JSON.parse(source)?.results?.length > 40
-                      ? full.first
-                      : data.live,
-                  );
-                  setLocal(parsed);
-                  change("local");
-                } catch {
-                  setError(
-                    "Use an evaluator JSON file under 1 MB with one complete development or test split, or both. Each case ID must appear once.",
-                  );
-                }
-              }}
-            />
-          </div>
-        </div>
-        {error && (
-          <p role="alert" className={s.error}>
-            {error}
-          </p>
-        )}
-        <div className={e.scope}>
-          <div className={e.tabs}>
-            {["all", "dev", "test"].map((sp) => {
-              const count = report.rows.filter(
-                (r) => sp === "all" || r.split === sp,
-              ).length;
-              if (
-                !count ||
-                (sp === "all" &&
-                  new Set(report.rows.map((r) => r.split)).size === 1)
-              )
-                return null;
-              return (
-                <button
-                  key={sp}
-                  aria-pressed={
-                    split === sp ||
-                    (split === "all" && count === report.rows.length)
-                  }
-                  onClick={() => change(key, sp)}
-                >
-                  {sp === "all" ? "All" : sp === "dev" ? "Development" : "Test"}{" "}
-                  <span>{count}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p>
-            {key === "local"
-              ? "Local file · stays in this tab"
-              : key === "resolved"
-                ? "First available outcome per case · Only service failures retried · openai/gpt-oss-120b"
-                : report.rules
-                  ? "Model disabled · unavailable includes unsupported questions"
-                  : key === "retry"
-                    ? "Two development retries · excluded from original scores"
-                    : "Historical results · openai/gpt-oss-120b"}
-          </p>
-        </div>
-        <div className={s.stats + " " + e.cards}>
-          {cards.map(([label, value, detail, Icon, color]) => (
-            <div key={label}>
-              <div>
-                <span style={{ color, background: color + "10" }}>
-                  <Icon size={18} />
-                </span>
-                {label}
-              </div>
-              <b>{value}</b>
-              <p>{detail}</p>
-            </div>
           ))}
         </div>
-        <div className={e.grid}>
-          <section className={e.panel}>
-            <h2>Accuracy by question type</h2>
-            <div className={e.legend}>
-              <span>Passed</span>
-              <span>Available miss</span>
-              <span>Unavailable</span>
-            </div>
-            {Object.entries(types).map(([k, v]) => {
-              const x = summary(rows.filter((r) => r.type === k));
-              if (!x.n) return null;
-              return (
-                <div
-                  className={e.bar}
-                  key={k}
-                  title={
-                    x.passed +
-                    " passed, " +
-                    (x.available - x.passed) +
-                    " available misses, " +
-                    (x.n - x.available) +
-                    " unavailable"
-                  }
+        {view === "Model comparison" ? (
+          <Comparison />
+        ) : view === "SQL robustness" ? (
+          <Robustness />
+        ) : (
+          <>
+            <div className={s.title}>
+              <h2>Earlier reports</h2>
+              <div className={s.tools}>
+                <select
+                  aria-label="Benchmark report"
+                  value={key}
+                  onChange={(ev) => change(ev.target.value)}
                 >
-                  <span>{v}</span>
-                  <div>
-                    <i style={{ width: pct(x.accuracy) }} />
-                    <i
-                      style={{
-                        width: pct((100 * (x.available - x.passed)) / x.n),
-                      }}
-                    />
-                  </div>
-                  <small>
-                    {x.passed}/{x.n}
-                  </small>
-                  <b>{pct(x.accuracy)}</b>
-                </div>
-              );
-            })}
-          </section>
-          <section className={e.panel}>
-            <h2>Comparison</h2>
-            <p>
-              Against {report.against} · {a.n} matched IDs · Baseline → change
-            </p>
-            <div className={e.changes}>
-              <b>{gains} gained</b>
-              <b>{drops} lost</b>
-              <span>{a.n - gains - drops} unchanged</span>
-            </div>
-            {[
-              [
-                "Accuracy",
-                pct(b.accuracy),
-                diff((a.accuracy ?? 0) - (b.accuracy ?? 0)) + " pp",
-              ],
-              [
-                "Availability",
-                pct(b.availability),
-                diff((a.availability ?? 0) - (b.availability ?? 0)) + " pp",
-              ],
-              [
-                "Correct when available",
-                pct(b.correctness),
-                a.correctness === null || b.correctness === null
-                  ? "—"
-                  : diff(a.correctness - b.correctness) + " pp",
-              ],
-              [
-                "Mean latency",
-                ms(b.mean),
-                diff((a.mean ?? 0) - (b.mean ?? 0)) + " ms",
-              ],
-              ["Tokens", num(b.tokens), diff(a.tokens - b.tokens)],
-            ].map(([name, base, delta]) => (
-              <div className={e.delta} key={name}>
-                <span>{name}</span>
-                <span>{base}</span>
-                <b>{delta}</b>
-              </div>
-            ))}
-          </section>
-        </div>
-        <section className={e.panel + " " + e.cases}>
-          <div className={e.head}>
-            <h2>
-              Case results{" "}
-              <small>
-                {visible.length} of {a.n}
-              </small>
-            </h2>
-            <div>
-              <select
-                value={category}
-                aria-label="Question type"
-                onChange={(ev) => setCategory(ev.target.value)}
-              >
-                <option value="all">All types</option>
-                {Object.entries(types).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={filter}
-                aria-label="Outcome"
-                onChange={(ev) => setFilter(ev.target.value)}
-              >
-                <option value="miss">All misses</option>
-                <option value="wrong">Available misses</option>
-                <option value="unavailable">Unavailable</option>
-                <option value="changed">Changed results</option>
-                <option value="all">All cases</option>
-              </select>
-            </div>
-          </div>
-          {visible.length ? (
-            <div className={e.table}>
-              <table>
-                <thead>
-                  <tr>
-                    {[
-                      "Case",
-                      "Type",
-                      "Outcome",
-                      "Diagnosis",
-                      "Baseline",
-                      "Latency",
-                      "Tokens",
-                    ].map((t) => (
-                      <th key={t}>{t}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((r) => (
-                    <tr key={r.id}>
-                      <td>
-                        <b>{r.id}</b> · {r.split}
-                      </td>
-                      <td>{types[r.type]}</td>
-                      <td>
-                        <span
-                          className={s.badge}
-                          data-tone={
-                            r.passed
-                              ? "green"
-                              : unavailable(r)
-                                ? "amber"
-                                : "red"
-                          }
-                        >
-                          {r.passed
-                            ? "Passed"
-                            : unavailable(r)
-                              ? "Unavailable"
-                              : "Miss"}
-                        </span>
-                      </td>
-                      <td>{diagnosis(r, report.rules)}</td>
-                      <td>
-                        {before[rows.indexOf(r)].passed
-                          ? "Passed"
-                          : unavailable(before[rows.indexOf(r)])
-                            ? "Unavailable"
-                            : "Miss"}
-                      </td>
-                      <td>{num(r.latency_ms)} ms</td>
-                      <td>{num(r.tokens)}</td>
-                    </tr>
+                  {Object.entries(reports).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.name}
+                    </option>
                   ))}
-                </tbody>
-              </table>
+                </select>
+                <button onClick={() => file.current?.click()}>
+                  <Upload size={16} />
+                  Open JSON
+                </button>
+                <input
+                  type="file"
+                  hidden
+                  ref={file}
+                  accept=".json"
+                  onChange={async (ev) => {
+                    const f = ev.target.files?.[0];
+                    ev.target.value = "";
+                    if (!f) return;
+                    try {
+                      if (f.size > 1000000) throw Error();
+                      const source = await f.text();
+                      const parsed = importReport(
+                        source,
+                        JSON.parse(source)?.results?.length > 40
+                          ? full.first
+                          : data.live,
+                      );
+                      setLocal(parsed);
+                      change("local");
+                    } catch {
+                      setError(
+                        "Use an evaluator JSON file under 1 MB with one complete development or test split, or both. Each case ID must appear once.",
+                      );
+                    }
+                  }}
+                />
+              </div>
             </div>
-          ) : (
-            <p>No cases match these filters.</p>
-          )}
-        </section>
-        <p className={e.foot}>
-          Accuracy includes every case in the selected split. Availability
-          excludes timeouts and unavailable responses. Changes in rates use
-          percentage points (pp). Latency and tokens cover only the selected
-          outcomes in the selected report. Open an evaluator JSON file for a
-          private comparison in this tab.
-        </p>
+            {error && (
+              <p role="alert" className={s.error}>
+                {error}
+              </p>
+            )}
+            <div className={e.scope}>
+              <div className={e.tabs}>
+                {["all", "dev", "test"].map((sp) => {
+                  const count = report.rows.filter(
+                    (r) => sp === "all" || r.split === sp,
+                  ).length;
+                  if (
+                    !count ||
+                    (sp === "all" &&
+                      new Set(report.rows.map((r) => r.split)).size === 1)
+                  )
+                    return null;
+                  return (
+                    <button
+                      key={sp}
+                      aria-pressed={
+                        split === sp ||
+                        (split === "all" && count === report.rows.length)
+                      }
+                      onClick={() => change(key, sp)}
+                    >
+                      {sp === "all"
+                        ? "All"
+                        : sp === "dev"
+                          ? "Development"
+                          : "Test"}{" "}
+                      <span>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p>
+                {key === "local"
+                  ? "Local file · stays in this tab"
+                  : key === "resolved"
+                    ? "First available outcome per case · Only service failures retried · openai/gpt-oss-120b"
+                    : report.rules
+                      ? "Model disabled · unavailable includes unsupported questions"
+                      : key === "retry"
+                        ? "Two development retries · excluded from original scores"
+                        : "Historical results · openai/gpt-oss-120b"}
+              </p>
+            </div>
+            <div className={s.stats + " " + e.cards}>
+              {cards.map(([label, value, detail, Icon, color]) => (
+                <div key={label}>
+                  <div>
+                    <span style={{ color, background: color + "10" }}>
+                      <Icon size={18} />
+                    </span>
+                    {label}
+                  </div>
+                  <b>{value}</b>
+                  <p>{detail}</p>
+                </div>
+              ))}
+            </div>
+            <div className={e.grid}>
+              <section className={e.panel}>
+                <h2>Accuracy by question type</h2>
+                <div className={e.legend}>
+                  <span>Passed</span>
+                  <span>Available miss</span>
+                  <span>Unavailable</span>
+                </div>
+                {Object.entries(types).map(([k, v]) => {
+                  const x = summary(rows.filter((r) => r.type === k));
+                  if (!x.n) return null;
+                  return (
+                    <div
+                      className={e.bar}
+                      key={k}
+                      title={
+                        x.passed +
+                        " passed, " +
+                        (x.available - x.passed) +
+                        " available misses, " +
+                        (x.n - x.available) +
+                        " unavailable"
+                      }
+                    >
+                      <span>{v}</span>
+                      <div>
+                        <i style={{ width: pct(x.accuracy) }} />
+                        <i
+                          style={{
+                            width: pct((100 * (x.available - x.passed)) / x.n),
+                          }}
+                        />
+                      </div>
+                      <small>
+                        {x.passed}/{x.n}
+                      </small>
+                      <b>{pct(x.accuracy)}</b>
+                    </div>
+                  );
+                })}
+              </section>
+              <section className={e.panel}>
+                <h2>Comparison</h2>
+                <p>
+                  Against {report.against} · {a.n} matched IDs · Baseline →
+                  change
+                </p>
+                <div className={e.changes}>
+                  <b>{gains} gained</b>
+                  <b>{drops} lost</b>
+                  <span>{a.n - gains - drops} unchanged</span>
+                </div>
+                {[
+                  [
+                    "Accuracy",
+                    pct(b.accuracy),
+                    diff((a.accuracy ?? 0) - (b.accuracy ?? 0)) + " pp",
+                  ],
+                  [
+                    "Availability",
+                    pct(b.availability),
+                    diff((a.availability ?? 0) - (b.availability ?? 0)) + " pp",
+                  ],
+                  [
+                    "Correct when available",
+                    pct(b.correctness),
+                    a.correctness === null || b.correctness === null
+                      ? "—"
+                      : diff(a.correctness - b.correctness) + " pp",
+                  ],
+                  [
+                    "Mean latency",
+                    ms(b.mean),
+                    diff((a.mean ?? 0) - (b.mean ?? 0)) + " ms",
+                  ],
+                  ["Tokens", num(b.tokens), diff(a.tokens - b.tokens)],
+                ].map(([name, base, delta]) => (
+                  <div className={e.delta} key={name}>
+                    <span>{name}</span>
+                    <span>{base}</span>
+                    <b>{delta}</b>
+                  </div>
+                ))}
+              </section>
+            </div>
+            <section className={e.panel + " " + e.cases}>
+              <div className={e.head}>
+                <h2>
+                  Case results{" "}
+                  <small>
+                    {visible.length} of {a.n}
+                  </small>
+                </h2>
+                <div>
+                  <select
+                    value={category}
+                    aria-label="Question type"
+                    onChange={(ev) => setCategory(ev.target.value)}
+                  >
+                    <option value="all">All types</option>
+                    {Object.entries(types).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={filter}
+                    aria-label="Outcome"
+                    onChange={(ev) => setFilter(ev.target.value)}
+                  >
+                    <option value="miss">All misses</option>
+                    <option value="wrong">Available misses</option>
+                    <option value="unavailable">Unavailable</option>
+                    <option value="changed">Changed results</option>
+                    <option value="all">All cases</option>
+                  </select>
+                </div>
+              </div>
+              {visible.length ? (
+                <div className={e.table}>
+                  <table>
+                    <thead>
+                      <tr>
+                        {[
+                          "Case",
+                          "Type",
+                          "Outcome",
+                          "Diagnosis",
+                          "Baseline",
+                          "Latency",
+                          "Tokens",
+                        ].map((t) => (
+                          <th key={t}>{t}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visible.map((r) => (
+                        <tr key={r.id}>
+                          <td>
+                            <b>{r.id}</b> · {r.split}
+                          </td>
+                          <td>{types[r.type]}</td>
+                          <td>
+                            <span
+                              className={s.badge}
+                              data-tone={
+                                r.passed
+                                  ? "green"
+                                  : unavailable(r)
+                                    ? "amber"
+                                    : "red"
+                              }
+                            >
+                              {r.passed
+                                ? "Passed"
+                                : unavailable(r)
+                                  ? "Unavailable"
+                                  : "Miss"}
+                            </span>
+                          </td>
+                          <td>{diagnosis(r, report.rules)}</td>
+                          <td>
+                            {before[rows.indexOf(r)].passed
+                              ? "Passed"
+                              : unavailable(before[rows.indexOf(r)])
+                                ? "Unavailable"
+                                : "Miss"}
+                          </td>
+                          <td>{num(r.latency_ms)} ms</td>
+                          <td>{num(r.tokens)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>No cases match these filters.</p>
+              )}
+            </section>
+            <p className={e.foot}>
+              Accuracy includes every case in the selected split. Availability
+              excludes timeouts and unavailable responses. Changes in rates use
+              percentage points (pp). Latency and tokens cover only the selected
+              outcomes in the selected report. Open an evaluator JSON file for a
+              private comparison in this tab.
+            </p>
+          </>
+        )}
       </main>
     </>
   );

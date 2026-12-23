@@ -255,3 +255,10 @@ returned-value totals. Validate both the original and changed query. Avoid
 general outer-join rewrites because some requests require inactive groups.
 Keep generated prompts separate from replay evidence. Start a new batch
 version so existing checkpoints cannot blend different agent policies.
+
+## Task 19.4 — Separate live and replay evidence
+
+Publish aggregate slices from the matched version 1 reports. Keep version 2
+as the default for new batches. Offline replay includes local replacements
+and selected prior passes, so it has a separate view. Preserve the historical
+report browser and local imports without shipping new per-case records.

@@ -70,3 +70,24 @@ test("Task 18 preserves scored misses and resolves service failures only", () =>
   });
   assert.equal(align(full.rules, before).length, 200);
 });
+
+import comparison from "../app/evaluations/models.json" with { type: "json" };
+test("matched model slices reconcile with totals and contain no case payloads", () => {
+  assert.equal(Object.keys(comparison.models).length, 4);
+  const sum = (values) => values.reduce((a,b)=>a+b,0);
+  for (const model of Object.values(comparison.models)) {
+    for (const stage of [model.first, model.latest]) {
+      assert.equal(stage[0].passed, stage[1].passed + stage[2].passed);
+      stage.forEach((r,i)=>{
+        assert.equal(r.total,[200,120,80][i]);
+        assert.equal(sum(comparison.counts[i]),r.total);
+        assert.equal(sum(r.difficulty), r.passed);
+        assert.equal(sum(Object.values(r.failures)),r.total-r.passed);
+      });
+    }
+  }
+  assert.doesNotMatch(JSON.stringify(comparison),/q\d{3}|question|sql|prompt|attempts/i);
+  assert.deepEqual(comparison.replay.robust,[149,164]);
+  assert.equal(comparison.replay.datasets.length,7);
+  assert.deepEqual(comparison.replay.datasets[0],[170,170]);
+});
