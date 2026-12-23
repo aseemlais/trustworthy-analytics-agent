@@ -244,3 +244,14 @@ Keep report exports free of prompts, SQL, rows and credentials. Use separate
 first and latest views of the existing score. Require identical case membership
 and recomputed totals before comparing complete reports. Exclude partial runs
 rather than ranking models on different subsets. No automatic provider fallback.
+
+## Task 19.3A — SQL reliability
+
+Use an explicit local grammar for two bounded sale periods. Filter the union
+before grouping to prevent activity in the gap from creating extra groups.
+Keep missing periods NULL and missing returns on retained lines at zero.
+Constrain automatic arithmetic changes to count divisors and simple direct
+returned-value totals. Validate both the original and changed query. Avoid
+general outer-join rewrites because some requests require inactive groups.
+Keep generated prompts separate from replay evidence. Start a new batch
+version so existing checkpoints cannot blend different agent policies.

@@ -19,7 +19,7 @@ from app.replay_policy import Replay
 
 SPACING = {"groq": 10, "gemini": 6, "nvidia": 6}
 INTERRUPTED = {"unavailable", "timeout"}
-VERSION = 1
+VERSION = 2  # Separate runs after arithmetic and period routing changes.
 
 
 def save(path, data):

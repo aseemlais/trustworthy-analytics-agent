@@ -60,14 +60,17 @@ def comparison(reports, cases):
 def main():
     root = Path("runs192")
     reports = [json.loads(p.read_text()) for p in sorted(root.glob("*/*-report.json"))]
-    ready = [r for r in reports if r["complete"]]
+    ready = [r for r in reports if r["complete"] and r["version"] == batch.VERSION]
     print(
-        len(ready), "complete,", len(reports) - len(ready), "partial reports excluded"
+        len(ready),
+        "complete,",
+        len(reports) - len(ready),
+        "partial or previous-version reports excluded",
     )
     rows = list(comparison(ready, evaluate.approved_cases()))
     if not rows:
         raise SystemExit("No completed runs.")
-    path = root / "comparison.csv"
+    path = root / f"comparison-v{batch.VERSION}.csv"
     with path.open("w", newline="", encoding="utf8") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0])
         writer.writeheader()

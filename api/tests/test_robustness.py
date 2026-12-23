@@ -8,6 +8,7 @@ from psycopg import sql
 import robustness as audit
 from app import agent, sql_guard
 from app.metrics import metric_sql
+from app.reliability import repair_arithmetic
 
 
 def test_dev_only():
@@ -81,7 +82,20 @@ def test_scenario_controls(monkeypatch):
                     ]:
                         rows = query(refs[case_id])
                         assert [list(row.values()) for row in rows] == [[expected]]
+            comparison = metric_sql(
+                "Compare net revenue by region for 2026-10-01 to before 2026-11-01 vs 2026-11-01 to before 2026-12-01"
+            )
+            value = repair_arithmetic(
+                "SELECT SUM(r.quantity*i.unit_price) AS refunded FROM order_items i LEFT JOIN returns r USING(order_item_id)"
+            )
+            if name == "no_returns":
+                assert query(value) == [{"refunded": 0}]
+                assert query(comparison) == []
             if name == "split_returns":
+                assert query(value) == [{"refunded": 20}]
+                assert query(comparison) == [
+                    {"region": "South", "period_1": None, "period_2": 60}
+                ]
                 # Two identical lines worth 40 each, two refunds of 10 on one line.
                 assert query(metric_sql("net revenue")) == [{"net_revenue": 60}]
                 assert query(metric_sql("average order value")) == [

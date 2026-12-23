@@ -195,6 +195,18 @@ def fixture_url(admin, owner, name, password):
     )
 
 
+def replay_pair(cases, saved):
+    """Keep the original alongside its revised plan for an offline comparison."""
+    from app.reliability import repair_arithmetic
+
+    selected = development(cases, {"saved": saved})
+    revised = {}
+    for i, query in saved.items():
+        sql_guard.validate_sql(query, require_retail=True)
+        revised[i] = metric_sql(selected[i]["question"]) or repair_arithmetic(query)
+    return {"saved": saved, "manual": revised}
+
+
 def run(inputs):
     from data.load_neon import install
 
@@ -238,6 +250,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--candidates", type=Path)
+    parser.add_argument(
+        "--replay-model",
+        help="Compare original and revised SQL for a model in a private development export",
+    )
     args = parser.parse_args()
-    data = run(json.loads(args.candidates.read_text()) if args.candidates else {})
+    inputs = (
+        json.loads(args.candidates.read_text(encoding="utf8"))
+        if args.candidates
+        else {}
+    )
+    if args.replay_model:
+        if not inputs.get(args.replay_model):
+            parser.error("Expected a model with saved development queries")
+        inputs = replay_pair(evaluate.approved_cases(), inputs[args.replay_model])
+    data = run(inputs)
     args.output.write_text(json.dumps(data, indent=2))

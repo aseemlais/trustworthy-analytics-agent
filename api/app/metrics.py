@@ -13,6 +13,8 @@ METRICS = {
 
 
 def metric_sql(question: str) -> str | None:
+    if question.strip().lower().startswith("compare "):
+        return comparison_sql(question)
     # Only unfiltered counts match. Regional and date qualifiers need a plan.
     if re.fullmatch(
         r"(?:how many stores (?:are there|do we have)|(?:count|number of|total) (?:the )?stores)[?.]?",
@@ -47,3 +49,61 @@ def metric_sql(question: str) -> str | None:
     if grouped:
         sql += " GROUP BY r.name ORDER BY r.name"
     return sql
+
+
+# A comparison is local only when both half-open intervals and the complete
+# grouping dimension are explicit. All SQL fragments come from fixed maps.
+GROUPS = {
+    "store id": "o.store_id",
+    "store city": "s.city",
+    "region": "r.name",
+    "region name": "r.name",
+    "category": "p.category",
+    "customer segment including missing": "c.segment",
+}
+TOTALS = {
+    **{k: METRICS[k] for k in ("gross sales", "net revenue", "gross margin")},
+    "units kept after returns": "sum(i.quantity - coalesce(f.qty,0))",
+    "returned value at paid prices": "sum(coalesce(f.qty,0) * i.unit_price)",
+}
+INTERVAL = r"(\d{4}-\d{2}-\d{2}) to before (\d{4}-\d{2}-\d{2})"
+
+
+def comparison_sql(question: str) -> str | None:
+    from datetime import date
+
+    m = re.fullmatch(
+        r"compare ([a-z ]+?)(?: on completed orders)? by ([a-z ]+?)"
+        r"(?:\. give the group, then totals)? (?:for|from) "
+        + INTERVAL
+        + r" (?:and|vs|versus) "
+        + INTERVAL
+        + r"(?:, using sale dates)?[?.]?",
+        " ".join(question.lower().split()),
+    )
+    if not m:
+        return None
+    metric, dimension, *dates = m.groups()
+    if metric not in TOTALS or dimension not in GROUPS:
+        return None
+    try:
+        start, end, second, stop = [date.fromisoformat(d) for d in dates]
+    except ValueError:
+        return None
+    if not start < end <= second < stop:
+        return None
+    periods = [
+        f"(o.order_date >= DATE '{a}' AND o.order_date < DATE '{b}')"
+        for a, b in [(start, end), (second, stop)]
+    ]
+    return f"""WITH refunds AS (
+      SELECT order_item_id, sum(quantity) AS qty FROM returns GROUP BY order_item_id)
+    SELECT {GROUPS[dimension]} AS {dimension.removesuffix(" including missing").replace(" ", "_")},
+      {TOTALS[metric]} FILTER (WHERE {periods[0]}) AS period_1,
+      {TOTALS[metric]} FILTER (WHERE {periods[1]}) AS period_2
+    FROM orders o JOIN order_items i USING(order_id)
+    JOIN products p USING(product_id) JOIN customers c USING(customer_id)
+    JOIN stores s USING(store_id) JOIN regions r USING(region_id)
+    LEFT JOIN refunds f USING(order_item_id)
+    WHERE o.status='completed' AND ({periods[0]} OR {periods[1]})
+    GROUP BY {GROUPS[dimension]} ORDER BY {GROUPS[dimension]}"""

@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from app import diagnostics, llm, replay_policy, sql_guard
 from app.metrics import metric_sql
+from app.reliability import repair_arithmetic
 
 DEFINITIONS = yaml.safe_load(Path(__file__).with_name("definitions.yaml").read_text())
 MESSAGES = {
@@ -133,6 +134,11 @@ def _process(
             replay.attempts.append({"sql": candidate})
         try:
             guarded = sql_guard.validate_sql(candidate, require_retail=True)
+            if not local and (protected := repair_arithmetic(candidate)) != candidate:
+                guarded = sql_guard.validate_sql(protected, require_retail=True)
+                candidate = protected
+                if replay is not None:
+                    replay.attempts[-1]["sql"] = candidate
             if (
                 replay is not None
                 and not local
