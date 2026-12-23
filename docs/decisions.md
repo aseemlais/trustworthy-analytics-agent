@@ -262,3 +262,11 @@ Publish aggregate slices from the matched version 1 reports. Keep version 2
 as the default for new batches. Offline replay includes local replacements
 and selected prior passes, so it has a separate view. Preserve the historical
 report browser and local imports without shipping new per-case records.
+
+## Task 20.1 — Shared question features
+
+Use a dependency-free, versioned representation with named fields for rules and
+a fixed numeric order for training. Infer table relationships from the schema
+because SQL is unavailable at routing time. Keep private development IDs separate
+from predictors. Defer model choice, thresholds and embeddings until the rule
+baseline can be evaluated. Leave the existing request path untouched.
