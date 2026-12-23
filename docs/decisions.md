@@ -279,3 +279,11 @@ routes an explicit period comparison or window cue to the strong model.
 Compare fixed choices on paired development runs before live integration.
 Keep the policy offline because the small aggregate gain hides weaker unsafe
 and ambiguous classification. No new security rules or scoring changes.
+
+## Task 20.3 — Bounded offline cascade
+
+Use first recorded development attempts and runtime failure reasons to prevent
+hindsight routing. Treat untyped errors as terminal because a guard rejection
+must never be retried through a different model. Share the request and time
+allowances across transitions. Keep experimental write detection and Gemini
+failover isolated from production until independently validated.
