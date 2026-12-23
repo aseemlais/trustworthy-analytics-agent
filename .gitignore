@@ -23,3 +23,6 @@ decisions-*.json
 /api/diagnostics-dev.*
 /api/pilot-*
 /api/runs192/
+
+/api/dev204.jsonl
+/api/task204-report.*

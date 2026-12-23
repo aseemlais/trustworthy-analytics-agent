@@ -454,7 +454,10 @@ def evaluation_plan(budget, replay, system, prompt):
     target = budget.target
     while budget.calls < 3 and budget.remaining() >= 1:
         budget.calls += 1
-        with httpx.Client(timeout=budget.remaining(), follow_redirects=False) as client:
+        timeout = budget.remaining()
+        if replay.cascade_deadline is not None and target.provider == "groq":
+            timeout = min(12, timeout)
+        with httpx.Client(timeout=timeout, follow_redirects=False) as client:
             result, info = request_plan(
                 client,
                 target.provider,
@@ -480,6 +483,8 @@ def evaluation_plan(budget, replay, system, prompt):
         )
         record("provider", reason)
         wait = info.get("retry_after")
+        if replay.cascade_deadline is not None:
+            raise ModelUnavailable(reason, wait)
         # Let the batch runner pause on quota rather than burning another request.
         if code not in {408, 500, 502, 503, 504} and status not in {
             "timeout",

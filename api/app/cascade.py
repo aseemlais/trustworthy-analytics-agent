@@ -1,4 +1,4 @@
-"""Offline routing experiment. No credentials, SQL execution or provider clients."""
+"""Routing policy for offline and private evaluations. No credentials, SQL execution or provider clients."""
 
 import re
 import unicodedata
@@ -56,6 +56,8 @@ def cascade(
     steps = []
     while calls and ms >= 1000:
         result = observe(tier, calls, ms)
+        if not steps and result.calls == 0 and result.reason == "local":
+            return [Step("local", "existing_local", result)]
         if (
             not 1 <= result.calls <= calls
             or result.elapsed_ms < 0

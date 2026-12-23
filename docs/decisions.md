@@ -287,3 +287,10 @@ hindsight routing. Treat untyped errors as terminal because a guard rejection
 must never be retried through a different model. Share the request and time
 allowances across transitions. Keep experimental write detection and Gemini
 failover isolated from production until independently validated.
+
+## Task 20.4 — Private live evaluation
+
+Give each routed tier a single planning attempt so nested retries cannot
+exhaust the shared budget. Keep conventional agent calls unchanged. Preserve
+first attempts and interruptions alongside completed outcomes. Use a pinned
+development-only export to avoid exposing held-out cases in the runner.

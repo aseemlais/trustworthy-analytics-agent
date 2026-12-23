@@ -117,8 +117,11 @@ def _process(
             diagnostics.record("provider", "provider_config")
             return "unavailable"
     budget = llm.Budget(target=target)
+    routed = target is not None and replay.cascade_deadline is not None
+    if routed:
+        budget.deadline = min(budget.deadline, replay.cascade_deadline)
     previous = ""
-    for attempt in range(3):
+    for attempt in range(1 if routed else 3):
         if attempt:
             diagnostics.record("repair", retry=True)
         candidate = local

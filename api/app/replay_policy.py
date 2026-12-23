@@ -27,6 +27,8 @@ class Replay:
     attempts: list = field(default_factory=list)
     hint: str = ""
     requests: list[dict] = field(default_factory=list)
+    # A routed evaluation owns the retry loop across providers.
+    cascade_deadline: float | None = None
 
 
 def classify(text):
