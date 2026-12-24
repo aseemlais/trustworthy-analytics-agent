@@ -304,3 +304,7 @@ We rejected automatic changes to joins, grouping or denominators because the cor
 ## Task 21.1 — Use paired historical outcomes for exploratory training
 
 Use the first matched Groq development attempts and the later router's local eligibility. Single-route reports lack the other model's outcome and targeted failure replays bias the sample. Preserve four outcomes, prefer the smaller model on successful ties and abstain from assigning a binary target when neither succeeds. Group identical feature vectors for validation. Require separate matched evaluation before promoting any learned router because the historical prompting and repair policies differ.
+
+## Task 21.2 — Isolate imbalance experiments and validation topics
+
+Use a script with isolated dependencies to avoid increasing API deployment size. Compare grouped development folds with a topic holdout because five of nine positive labels share a topic. Keep validation at natural prevalence. Reject ordinary SMOTE as the default because it interpolates binary flags. Keep the existing selector pending evidence on broader paired data.
