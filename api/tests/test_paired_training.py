@@ -47,3 +47,60 @@ def test_bad_pack(tmp_path, monkeypatch):
     (tmp_path / "training-cases.json").write_text("[]")
     with pytest.raises(SystemExit):
         p.load()
+
+
+def test_unsupported(monkeypatch):
+    import psycopg
+
+    text = '{"status":"answerable","sql":"SELECT COUNT(*) FROM orders"}'
+    monkeypatch.setattr(
+        httpx.Client,
+        "post",
+        Mock(
+            return_value=httpx.Response(
+                200, json={"choices": [{"message": {"content": text}}]}
+            )
+        ),
+    )
+    case = {
+        "id": "x",
+        "type": "answerable",
+        "order_matters": False,
+        "question": "Count pending orders",
+    }
+    for exc, status in [
+        (psycopg.errors.FeatureNotSupported(), "error"),
+        (psycopg.OperationalError(), "unavailable"),
+    ]:
+        monkeypatch.setattr(p.agent.sql_guard, "execute_sql", Mock(side_effect=exc))
+        row = p.measure(case, "fast", "dummy", [])
+        assert row["status"] == status and not row["passed"]
+        if status == "error":
+            assert row["issue"] == "FeatureNotSupported"
+
+
+def test_confirm(tmp_path):
+    path = tmp_path / "pair.json"
+    row = {
+        "id": "x",
+        "tier": "fast",
+        "status": "unavailable",
+        "http": 200,
+        "issue": "valid_plan",
+        "passed": False,
+        "tokens": 123,
+    }
+    state = {
+        "config": {"pack": p.PACK, "models": p.MODELS, "version": 1},
+        "results": {},
+        "interruptions": [row],
+    }
+    path.write_text(json.dumps(state))
+    with pytest.raises(ValueError):
+        p.batch([{"id": "x"}], path, check=True, confirmed="x-strong")
+    for _ in range(2):
+        p.batch([{"id": "x"}], path, check=True, confirmed="x-fast")
+    assert json.loads(path.with_suffix(".before-0A000.bak").read_text()) == state
+    out = json.loads(path.read_text())
+    assert out["interruptions"] == [row]
+    assert out["results"]["x-fast"]["status"] == "error"

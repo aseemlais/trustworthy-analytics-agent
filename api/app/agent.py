@@ -170,6 +170,12 @@ def _process(
                 run.answer = "The request took too long. Try a simpler question."
                 return "timeout"
             run.rows = sql_guard.execute_sql(candidate)
+        except psycopg.errors.FeatureNotSupported as exc:
+            if not routed or local:
+                raise
+            replay.attempts[-1].update(error=type(exc).__name__, sqlstate=exc.sqlstate)
+            diagnostics.record("database", "query_error")
+            return "error"
         except (
             sql_guard.UnsafeQuery,
             psycopg.ProgrammingError,

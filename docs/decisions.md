@@ -316,3 +316,7 @@ The development pack already has six full-date comparisons, all local. Broadenin
 ## Task 21.2B — Collect independent paired observations on private generated training cases
 
 Use an isolated, digest-checked synthetic training pack. The owner waived independent pandas verification and manual review for this expansion. Keep human verification false. Validate each reference through the existing reader and guard and screen normalized question overlap. These checks cannot prove semantic correctness. Exclude deterministic paths before spending quota. Alternate independent model attempts instead of selectively replaying only failures, which would bias labels. Preserve interruptions separately and retain template families for grouped validation. No benchmark, deployment, security or scoring changes.
+
+## Private paired evaluation — unsupported PostgreSQL feature
+
+A valid model plan rejected with PostgreSQL 0A000 on generated SQL was being retried as an outage. Treat this as a terminal query error for routed model attempts only. Keep reference, connection and quota failures separate. Older checkpoints lack the database code. Require explicit confirmation of the last diagnosed ID and tier, preserve the interruption history and back up the original file before copying the failed observation into results. Count that observation once and keep the affected pair excluded from clean labels. Do not infer the cause from HTTP 200 alone.

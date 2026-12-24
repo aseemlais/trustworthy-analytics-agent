@@ -29,3 +29,11 @@ Requests are spaced by at least ten seconds after completion. At 100 requests pe
 ## Reproducibility
 
 The private archive includes training-cases.json in api. For an offline audit in the source checkout, place that file under api, install the approved private benchmark in evals, and configure the isolated synthetic retail_reader connection. Run uv run --frozen python training_audit.py from api. It verifies exact normalized question disjointness, reference execution, eligibility and local scores. It does not call providers. Near-duplicates and shared reasoning patterns remain possible. Avoid treating variants as independent samples. No change to the approved benchmark or the live service.
+
+## Recovery for a confirmed unsupported query
+
+Only when diagnostics show FeatureNotSupported SQLSTATE 0A000 on the last generated query, run the following with its actual ID and tier.
+
+    uv run --frozen python paired_training.py --confirm-0A000 ID-TIER
+
+This offline operation creates paired-training.before-0A000.bak before recording the failed attempt. It preserves any cooldown. Resume with the normal command. Future unsupported generated queries in this version are recorded as failures without retry.

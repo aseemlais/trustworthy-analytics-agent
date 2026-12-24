@@ -87,7 +87,7 @@ def summary(rows):
     )
 
 
-def batch(cases, path, limit=None, check=False):
+def batch(cases, path, limit=None, check=False, confirmed=None):
     if len(set(MODELS.values())) != 2:
         raise ValueError("Models must differ")
     config = {"pack": PACK, "models": MODELS, "version": 1}
@@ -114,6 +114,29 @@ def batch(cases, path, limit=None, check=False):
         )
     ):
         raise ValueError("Incompatible checkpoint")
+    # Older checkpoints did not save SQLSTATE. Require an explicit diagnostic.
+    if confirmed and confirmed not in rows:
+        last_row = state["interruptions"][-1] if state["interruptions"] else {}
+        if (
+            confirmed not in tasks
+            or confirmed != f"{last_row.get('id')}-{last_row.get('tier')}"
+            or last_row.get("http") != 200
+            or last_row.get("issue") != "valid_plan"
+            or last_row.get("status") != "unavailable"
+            or last_row.get("passed") is not False
+        ):
+            raise ValueError("No matching interruption")
+        backup = path.with_suffix(".before-0A000.bak")
+        with backup.open("xb") as f:
+            f.write(path.read_bytes())
+        rows[confirmed] = last_row | {
+            "status": "error",
+            "issue": "FeatureNotSupported",
+            "sqlstate": "0A000",
+            "source": "confirmed_interruption",
+        }
+        save(path, state)
+        print("Recorded", confirmed, "as failed (0A000). Backup:", backup)
     pending = [k for k in tasks if k not in rows]
     print(MODELS, "Remaining", len(pending), "of", len(tasks))
     summary(rows)
@@ -158,7 +181,9 @@ def batch(cases, path, limit=None, check=False):
         )
         if pause:
             print(
-                "Check access and quota. Minimum wait",
+                "Rate limit. Minimum wait"
+                if row["http"] == 429
+                else "Check provider or database. Minimum wait",
                 math.ceil(state["resume_after"] - time.time()),
                 "seconds.",
             )
@@ -173,12 +198,24 @@ if __name__ == "__main__":
     parser.add_argument(
         "--limit", type=int, help="Maximum additional provider requests"
     )
+    parser.add_argument(
+        "--confirm-0A000",
+        dest="confirmed",
+        metavar="ID-TIER",
+        help="Recover the last externally diagnosed unsupported query and exit",
+    )
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("Use a positive limit")
     warnings.simplefilter("error", GetPassWarning)
     try:
-        batch(load(), REPORT, args.limit, args.check)
+        batch(
+            load(),
+            REPORT,
+            args.limit,
+            args.check or bool(args.confirmed),
+            args.confirmed,
+        )
     except KeyboardInterrupt:
         raise SystemExit("Stopped. Resume in the same folder.") from None
     except Exception as exc:  # noqa: BLE001 - keep secrets out of CLI errors

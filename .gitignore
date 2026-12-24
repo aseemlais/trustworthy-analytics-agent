@@ -30,3 +30,4 @@ decisions-*.json
 /api/routing-private.json
 /api/training-cases.json
 /api/paired-training.*
+/api/paired-training.before-0A000.bak
