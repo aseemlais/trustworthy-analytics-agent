@@ -101,3 +101,48 @@ def test_incompatible(change):
         a["model"] = b["model"]
     with pytest.raises(ValueError):
         replay(CASES, a, b, Rules())
+
+
+def test_private_dataset():
+    from ml_dataset import build
+
+    a, b = sample("20b"), sample("120b")
+    routed = {
+        "config": {
+            "version": 1,
+            "benchmark": evaluate.APPROVED_SHA,
+            "models": {"fast": a["model"], "strong": b["model"]},
+        },
+        "results": [
+            {
+                "id": str(i),
+                "split": "dev",
+                "requests": [{}] if i else [],
+                "path": [{"tier": "fast" if i else "local"}],
+            }
+            for i in range(3)
+        ],
+    }
+    cases = [*CASES]
+    cases[2] = {**cases[2], "question": cases[1]["question"]}
+    data = build(cases, a, b, routed)
+    assert data["features"]["ids"] == ["1", "2"]
+    assert data["strong_only"] == [0, 1]
+    assert data["groups"] == [0, 0]
+    assert data["excluded"] == {"0": "local"}
+    assert "id" not in data["features"]["columns"]
+    # Changing outcomes must never change question features.
+    b["attempts"][1]["passed"] = True
+    b["attempts"][2]["passed"] = False
+    tied = build(cases, a, b, routed)
+    assert tied["features"] == data["features"]
+    assert tied["strong_only"] == [0, None]
+    assert tied["outcomes"] == ["both", "neither"]
+    b["attempts"][2].update(status="timeout", pause=False)
+    b["attempts"].append({**b["attempts"][2], "attempt": 2, "status": "ok"})
+    filtered = build(cases, a, b, routed)
+    assert filtered["excluded"]["2"] == "interrupted"
+    assert filtered["features"]["ids"] == ["1"]
+    routed["results"].append(routed["results"][0])
+    with pytest.raises(ValueError):
+        build(cases, a, b, routed)

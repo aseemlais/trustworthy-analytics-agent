@@ -300,3 +300,7 @@ development-only export to avoid exposing held-out cases in the runner.
 A query can be safe and still answer a different question. Only the private routed runner gets the additional guidance and checks. Normalize case for known single-table category equality predicates after the guard and validate again. Withhold suspect rows before summarization. A fast-tier semantic mismatch can use the existing strong attempt, within the original budget. Guard rejection remains terminal. Gemini still handles transient provider failures only.
 
 We rejected automatic changes to joins, grouping or denominators because the correct business intent can be ambiguous. Neither reference results nor benchmark IDs enter the runtime decision. Version 2 has a separate checkpoint to avoid mixing policies. Offline SQL replay isolates the checks from provider variability. It cannot establish fresh model accuracy or reliability on unseen prompts.
+
+## Task 21.1 — Use paired historical outcomes for exploratory training
+
+Use the first matched Groq development attempts and the later router's local eligibility. Single-route reports lack the other model's outcome and targeted failure replays bias the sample. Preserve four outcomes, prefer the smaller model on successful ties and abstain from assigning a binary target when neither succeeds. Group identical feature vectors for validation. Require separate matched evaluation before promoting any learned router because the historical prompting and repair policies differ.
