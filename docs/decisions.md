@@ -312,3 +312,7 @@ Use a script with isolated dependencies to avoid increasing API deployment size.
 ## Task 21.2A — Version time-related features separately
 
 The development pack already has six full-date comparisons, all local. Broadening full dates to include years would hide this selection effect. Preserve the original router and use a separate candidate with calendar periods, elapsed-time cues, return-date basis and time breakdowns. Reuse existing validation folds to isolate the changes. Historical pass counts stayed flat, so defer adoption until broader paired evidence is available.
+
+## Task 21.2B — Collect independent paired observations on private generated training cases
+
+Use an isolated, digest-checked synthetic training pack. The owner waived independent pandas verification and manual review for this expansion. Keep human verification false. Validate each reference through the existing reader and guard and screen normalized question overlap. These checks cannot prove semantic correctness. Exclude deterministic paths before spending quota. Alternate independent model attempts instead of selectively replaying only failures, which would bias labels. Preserve interruptions separately and retain template families for grouped validation. No benchmark, deployment, security or scoring changes.

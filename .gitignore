@@ -28,3 +28,5 @@ decisions-*.json
 /api/task204-report.*
 /api/task204b-report.*
 /api/routing-private.json
+/api/training-cases.json
+/api/paired-training.*
