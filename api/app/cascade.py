@@ -70,7 +70,8 @@ def cascade(
         if (
             tier == "fast"
             and result.status == "error"
-            and result.reason in {"sql_syntax", "unknown_column", "invalid_plan"}
+            and result.reason
+            in {"sql_syntax", "unknown_column", "invalid_plan", "semantic_mismatch"}
         ):
             tier, reason = "strong", result.reason
         elif (

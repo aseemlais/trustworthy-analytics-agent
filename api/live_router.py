@@ -17,7 +17,7 @@ from app.replay_policy import Replay
 from batch import save, stats
 from cascade_replay import signal
 
-REPORT = Path("task204-report.json")
+REPORT = Path("task204b-report.json")
 PILOT = ("q002", "q090", "q019", "q024", "q128")
 MODELS = {
     "fast": os.getenv("ROUTER_FAST_MODEL", "openai/gpt-oss-20b"),
@@ -95,6 +95,11 @@ def measure(case, targets):
             reason = {"42601": "sql_syntax", "42703": "unknown_column"}.get(
                 last.get("sqlstate"), ""
             )
+            if last.get("error") == "SemanticMismatch":
+                reason = "semantic_mismatch"
+                requests[-1]["issue"] = last["issue"]
+            elif last.get("error") == "UnsafeQuery":
+                reason = "guard_rejection"
             if req.get("status") in {"invalid_response", "truncated"}:
                 reason = "invalid_plan"
             return Observation("error", event.calls, event.elapsed_ms, reason)
@@ -127,7 +132,7 @@ def measure(case, targets):
 
 def batch(cases, path, limit=None, check=False):
     cases = {c["id"]: c for c in cases if c["split"] == "dev"}
-    config = {"version": 1, "benchmark": evaluate.APPROVED_SHA, "models": MODELS}
+    config = {"version": 2, "benchmark": evaluate.APPROVED_SHA, "models": MODELS}
     state = (
         json.loads(path.read_text())
         if path.exists()

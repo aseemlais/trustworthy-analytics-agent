@@ -26,3 +26,4 @@ decisions-*.json
 
 /api/dev204.jsonl
 /api/task204-report.*
+/api/task204b-report.*

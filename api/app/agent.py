@@ -11,7 +11,7 @@ import psycopg
 import yaml
 from pydantic import BaseModel, Field
 
-from app import diagnostics, llm, replay_policy, sql_guard
+from app import diagnostics, llm, replay_policy, semantics, sql_guard
 from app.metrics import metric_sql
 from app.reliability import repair_arithmetic
 
@@ -137,6 +137,14 @@ def _process(
             replay.attempts.append({"sql": candidate})
         try:
             guarded = sql_guard.validate_sql(candidate, require_retail=True)
+            if (
+                routed
+                and not local
+                and (grounded := semantics.ground(guarded)) != guarded
+            ):
+                guarded = sql_guard.validate_sql(grounded, require_retail=True)
+                candidate = grounded
+                replay.attempts[-1].update(sql=candidate, grounded=True)
             if not local and (protected := repair_arithmetic(candidate)) != candidate:
                 guarded = sql_guard.validate_sql(protected, require_retail=True)
                 candidate = protected
@@ -183,6 +191,14 @@ def _process(
             previous = candidate
             continue
         diagnostics.record("database")
+        if (
+            routed
+            and not local
+            and (issue := semantics.mismatch(question, guarded, run.rows))
+        ):
+            replay.attempts[-1].update(error="SemanticMismatch", issue=issue)
+            run.rows = []
+            return "error"
         run.sql = guarded
         summarize(run)
         diagnostics.record("summarize")

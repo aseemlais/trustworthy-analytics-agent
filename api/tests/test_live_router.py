@@ -130,3 +130,17 @@ def test_interruption_preserved(tmp_path, targets, monkeypatch):
     data = json.loads(path.read_text())
     assert data["first"]["overall"]["unavailable"] == 1
     assert data["summary"]["overall"]["passed"] == 1
+
+
+def test_semantic_escalation_stops_before_gemini(targets, monkeypatch):
+    text = '{"status":"answerable","sql":"SELECT status, COUNT(*) FROM orders GROUP BY status"}'
+    send = Mock(return_value=reply(text))
+    monkeypatch.setattr(httpx.Client, "post", send)
+    monkeypatch.setattr(
+        sql_guard, "execute_sql", lambda _: [{"status": "pending", "n": 4}]
+    )
+    monkeypatch.setattr(live.agent, "summarize", Mock(side_effect=AssertionError))
+    row = live.measure(CASE, targets)
+    assert row["status"] == "error" and send.call_count == 2
+    assert row["path"][1]["via"] == "semantic_mismatch"
+    assert row["requests"][0]["issue"] == "scalar_shape"

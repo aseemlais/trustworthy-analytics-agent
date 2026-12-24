@@ -16,6 +16,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, Field
 
+from app import semantics
 from app.diagnostics import record
 from app.reliability import GUIDANCE
 from app.replay_policy import SQL_GUIDE, Replay
@@ -169,6 +170,8 @@ Schema: {COLUMNS}. Definitions: {definitions}.
 If previous_sql is supplied, it failed validation or execution. Correct it.{GUIDANCE}"""
     if replay is not None:
         system += SQL_GUIDE + replay.hint
+        if replay.cascade_deadline is not None:
+            system += semantics.GUIDE
     prompt = json.dumps({"question": question, "previous_sql": previous})
     if budget and budget.target:
         if replay is None or model != budget.target.model:
