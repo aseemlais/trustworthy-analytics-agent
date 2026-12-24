@@ -113,9 +113,9 @@ def analyze(rows):
     return result
 
 
-if __name__ == "__main__":
-    data = json.loads(Path(sys.argv[1]).read_bytes())
-    raw = Path(sys.argv[2]).read_bytes().replace(b"\r\n", b"\n")
+def load_inputs(dataset, pack):
+    data = json.loads(dataset.read_bytes())
+    raw = pack.read_bytes().replace(b"\r\n", b"\n")
     if (
         hashlib.sha256(raw).hexdigest()
         != "e60e1296ac742dd0705b7c6ebca2d2a9a0a5997748b682518147c6a8ea13e60b"
@@ -123,9 +123,13 @@ if __name__ == "__main__":
         != "1f06838cffb8d406d742d684da4b612def8b176c117661895b8b0d24c76508e3"
     ):
         raise ValueError("Wrong development pack or benchmark")
+    return data, list(map(json.loads, raw.splitlines()))
+
+
+if __name__ == "__main__":
     print(
         json.dumps(
-            analyze(records(data, map(json.loads, raw.splitlines()))),
+            analyze(records(*load_inputs(Path(sys.argv[1]), Path(sys.argv[2])))),
             indent=2,
             allow_nan=False,
         )

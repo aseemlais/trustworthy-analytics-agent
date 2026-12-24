@@ -308,3 +308,7 @@ Use the first matched Groq development attempts and the later router's local eli
 ## Task 21.2 — Isolate imbalance experiments and validation topics
 
 Use a script with isolated dependencies to avoid increasing API deployment size. Compare grouped development folds with a topic holdout because five of nine positive labels share a topic. Keep validation at natural prevalence. Reject ordinary SMOTE as the default because it interpolates binary flags. Keep the existing selector pending evidence on broader paired data.
+
+## Task 21.2A — Version time-related features separately
+
+The development pack already has six full-date comparisons, all local. Broadening full dates to include years would hide this selection effect. Preserve the original router and use a separate candidate with calendar periods, elapsed-time cues, return-date basis and time breakdowns. Reuse existing validation folds to isolate the changes. Historical pass counts stayed flat, so defer adoption until broader paired evidence is available.
