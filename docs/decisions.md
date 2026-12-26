@@ -324,3 +324,7 @@ A valid model plan rejected with PostgreSQL 0A000 on generated SQL was being ret
 ## Task 21.3 — Offline supervised routing
 
 Keep the runtime unchanged. Compare first choices on identical uninterrupted pairs with grouped validation because related templates and duplicate feature vectors could otherwise inflate estimates. Train only where a tier passed, preferring fast on ties. Score both-fail cases too. Use SMOTENC for mixed flags and counts inside training folds. Keep research dependencies separate from the deployed API.
+
+## Task 21.4 — Threshold selection
+
+Freeze the balanced logistic model using only grouped training predictions. Maximize existing paired passes, then minimize strong selections, then prefer fewer features. Report both initial and latest stored attempts so provider interruptions remain visible. Retain rules because the learned candidate did not improve overall latest replay accuracy and used more tokens. Avoid further optimization against this benchmark.
