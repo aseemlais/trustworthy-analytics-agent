@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import os
 import sys
+from contextlib import asynccontextmanager
 from getpass import getpass
 from pathlib import Path
 
@@ -14,7 +15,8 @@ READER = "RETAIL_READER_DATABASE_URL"
 COUNT = "SELECT COUNT(*) AS n FROM orders"
 
 
-async def check(url=None):
+@asynccontextmanager
+async def session(url=None):
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "app.mcp_server"],
@@ -33,6 +35,11 @@ async def check(url=None):
         schema = await client.call_tool("retail_schema", {})
         if schema.isError or len(schema.structuredContent["tables"]) != 8:
             raise RuntimeError("Schema check failed")
+        yield client, schema.structuredContent
+
+
+async def check(url=None):
+    async with session(url) as (client, _):
         preview = await client.call_tool("validate_retail_sql", {"sql": COUNT})
         if (
             preview.isError

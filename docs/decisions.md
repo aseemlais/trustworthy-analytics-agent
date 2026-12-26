@@ -336,3 +336,7 @@ Use the tested rules and bounded cascade for live selection. The trained alterna
 ## Task 23 — Local MCP tools
 
 Use the official MCP Python SDK over stdio with a trusted client. A public SQL endpoint would need its own identity, access and quota controls. Keep the SDK optional outside development and reuse the existing reader guard. Return structured rows with decimal strings to avoid rounding. The server never needs provider or writer credentials.
+
+## Task 23.1 — First-party MCP client
+
+Keep the hosted executor as the default. Inject an MCP executor into the local agent so the browser API gains no new endpoint and the client reuses existing SQL checks and answer formatting. Run the synchronous planner in an AnyIO worker and send tool calls back to the session loop. Default to built-in metrics. Require an explicit Groq flag and disable cross-provider fallback in this command. Keep database failures separate from model errors.

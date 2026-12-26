@@ -45,14 +45,14 @@ def configured(provider, name):
         return None
 
 
-def ask(question):
+def ask(question, *, execute=None):
     targets = {
         "fast": configured("groq", "ROUTER_FAST_MODEL"),
         "strong": configured("groq", "ROUTER_STRONG_MODEL"),
         "gemini": configured("gemini", "ROUTER_FALLBACK_MODEL"),
     }
     if not targets["fast"] or not targets["strong"]:
-        return agent.ask(question)
+        return agent.ask(question, execute=execute)
     start = monotonic()
     runs = []
 
@@ -60,7 +60,7 @@ def ask(question):
         if runs:
             diagnostics.record("repair", retry=True)
         replay = Replay(cascade_deadline=start + 27)
-        run = agent.ask(question, target=targets[tier], replay=replay)
+        run = agent.ask(question, target=targets[tier], replay=replay, execute=execute)
         runs.append(run)
         if not replay.requests:
             if run.model:

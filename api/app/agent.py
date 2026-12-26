@@ -90,6 +90,7 @@ def _process(
     run: Run,
     replay: replay_policy.Replay | None = None,
     target: llm.Target | None = None,
+    execute=None,
 ) -> str:
     normalized = unicodedata.normalize("NFKC", question)
     normalized = "".join(c for c in normalized if unicodedata.category(c) != "Cf")
@@ -179,7 +180,9 @@ def _process(
                 diagnostics.record("guard", "request_timeout")
                 run.answer = "The request took too long. Try a simpler question."
                 return "timeout"
-            run.rows = sql_guard.execute_sql(candidate)
+            run.rows = (execute if execute is not None else sql_guard.execute_sql)(
+                candidate
+            )
         except psycopg.errors.FeatureNotSupported as exc:
             if not routed or local:
                 raise
@@ -227,6 +230,7 @@ def ask(
     *,
     replay: replay_policy.Replay | None = None,
     target: llm.Target | None = None,
+    execute=None,
 ) -> Run:
     start = monotonic()
     run = Run()
@@ -236,7 +240,7 @@ def ask(
         elif replay.requests or replay.attempts or replay.hint:
             raise ValueError("Use a fresh replay for each evaluation question")
     try:
-        run.status = _process(question, run, replay, target)
+        run.status = _process(question, run, replay, target, execute)
     except psycopg.errors.ConnectionTimeout:
         diagnostics.record("database", "database_connect_timeout")
         run.status = "timeout"
