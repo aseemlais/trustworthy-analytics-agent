@@ -320,3 +320,7 @@ Use an isolated, digest-checked synthetic training pack. The owner waived indepe
 ## Private paired evaluation — unsupported PostgreSQL feature
 
 A valid model plan rejected with PostgreSQL 0A000 on generated SQL was being retried as an outage. Treat this as a terminal query error for routed model attempts only. Keep reference, connection and quota failures separate. Older checkpoints lack the database code. Require explicit confirmation of the last diagnosed ID and tier, preserve the interruption history and back up the original file before copying the failed observation into results. Count that observation once and keep the affected pair excluded from clean labels. Do not infer the cause from HTTP 200 alone.
+
+## Task 21.3 — Offline supervised routing
+
+Keep the runtime unchanged. Compare first choices on identical uninterrupted pairs with grouped validation because related templates and duplicate feature vectors could otherwise inflate estimates. Train only where a tier passed, preferring fast on ties. Score both-fail cases too. Use SMOTENC for mixed flags and counts inside training folds. Keep research dependencies separate from the deployed API.
