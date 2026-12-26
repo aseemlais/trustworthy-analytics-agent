@@ -16,7 +16,8 @@ from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
 from opentelemetry.proto.trace.v1.trace_pb2 import Span, Status
 
 from app import diagnostics
-from app.agent import Run, ask
+from app.agent import Run
+from app.live import ask
 
 logger = logging.getLogger("uvicorn.error")
 HOSTS = {"https://cloud.langfuse.com", "https://us.cloud.langfuse.com"}
@@ -30,7 +31,16 @@ STAGES = {
     "database",
     "summarize",
 }
-NORMAL = {"ok", "local", "groq", "cache_hit", "ambiguous", "unsafe", "out_of_scope"}
+NORMAL = {
+    "gemini",
+    "ok",
+    "local",
+    "groq",
+    "cache_hit",
+    "ambiguous",
+    "unsafe",
+    "out_of_scope",
+}
 ERRORS = {
     "provider_config",
     "provider_timeout",
@@ -134,6 +144,12 @@ def payload(run: Run, trace: diagnostics.Trace, probe=False):
         and not diagnostics.SENSITIVE.search(run.model)
     ):
         attribute(root, "langfuse.trace.metadata.model", run.model)
+    for i, step in enumerate(run.routing):
+        prefix = f"langfuse.trace.metadata.route_{i}_"
+        if step.tier in {"local", "fast", "strong", "gemini"}:
+            attribute(root, prefix + "tier", step.tier)
+            attribute(root, prefix + "tokens", step.tokens)
+            attribute(root, prefix + "ms", step.ms)
     outcome(root, run.status)
     for stage, ms, result in trace.steps:
         end = cursor + ms * 1_000_000

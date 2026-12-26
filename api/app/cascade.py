@@ -1,4 +1,4 @@
-"""Routing policy for offline and private evaluations. No credentials, SQL execution or provider clients."""
+"""Shared production and evaluation routing policy."""
 
 import re
 import unicodedata
@@ -56,6 +56,13 @@ def cascade(
     steps = []
     while calls and ms >= 1000:
         result = observe(tier, calls, ms)
+        if (
+            result.calls == 0
+            and result.status == "timeout"
+            and result.reason == "deadline"
+        ):
+            steps.append(Step(tier, reason, result))
+            break
         if not steps and result.calls == 0 and result.reason == "local":
             return [Step("local", "existing_local", result)]
         if (

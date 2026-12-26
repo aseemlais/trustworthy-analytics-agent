@@ -720,3 +720,89 @@ footer {
     font-size: 11px;
   }
 }
+.route-note {
+  margin: 16px 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #f2f7ff;
+  font-size: 14px;
+}
+.route-note summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: #164eaa;
+}
+.routing {
+  max-width: 1080px;
+  margin: auto;
+  padding: 36px 5vw 70px;
+}
+.routing h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 26px 0 6px;
+}
+.routing a,
+.route-note a {
+  gap: 6px;
+  color: #1252bd;
+  font-weight: 650;
+}
+.routing p {
+  color: #526079;
+}
+.routing section,
+.route-empty {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 22px;
+  margin: 20px 0;
+  border-radius: 14px;
+}
+.routing section div {
+  flex: 1 1 155px;
+  border-left: 3px solid #2772ee;
+  padding-left: 13px;
+  overflow-wrap: anywhere;
+}
+.routing section div:nth-of-type(2) {
+  border-color: #15966d;
+}
+.routing section div:nth-of-type(3) {
+  border-color: #eb9317;
+}
+.routing section div:nth-of-type(4) {
+  border-color: #8d5bdb;
+}
+.routing strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.routing h2 {
+  margin: 36px 0 0;
+}
+.route-empty {
+  display: block;
+  text-align: center;
+  padding: 44px 12px;
+}
+.routing time {
+  color: #526079;
+  font-size: 13px;
+}
+@media (max-width: 1150px) {
+  .nav:has(.room-link) {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  nav:has(.room-link) {
+    width: 100%;
+    order: 3;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

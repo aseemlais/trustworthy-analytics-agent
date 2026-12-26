@@ -1,4 +1,4 @@
-"""Opt-in development policy. It is never enabled by the HTTP endpoint."""
+"""Structured planning guidance and per-attempt diagnostics for routed calls and evaluation."""
 
 import re
 from dataclasses import dataclass, field

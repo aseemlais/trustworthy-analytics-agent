@@ -26,7 +26,17 @@ MESSAGES = {
 }
 
 
+class RouteStep(BaseModel):
+    tier: str
+    reason: str
+    model: str | None
+    status: str
+    ms: int
+    tokens: int
+
+
 class Run(BaseModel):
+    routing: list[RouteStep] = Field(default_factory=list)
     run_id: str = Field(default_factory=lambda: str(uuid4()))
     status: str = "error"
     answer: str = ""

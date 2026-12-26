@@ -328,3 +328,7 @@ Keep the runtime unchanged. Compare first choices on identical uninterrupted pai
 ## Task 21.4 — Threshold selection
 
 Freeze the balanced logistic model using only grouped training predictions. Maximize existing paired passes, then minimize strong selections, then prefer fewer features. Report both initial and latest stored attempts so provider interruptions remain visible. Retain rules because the learned candidate did not improve overall latest replay accuracy and used more tokens. Avoid further optimization against this benchmark.
+
+## Task 22 — Production routing
+
+Use the tested rules and bounded cascade for live selection. The trained alternative tied the latest rules replay while using more tokens. Use existing guarded planning and a fresh attempt per tier to prevent cross-provider SQL or error sharing. Keep per-attempt metadata in the current tab instead of adding tables or exposing global history. The existing diagnostics summary retains final model and combined tokens.

@@ -1,4 +1,5 @@
 "use client";
+import { remember, type Step } from "./router/history";
 import Link from "next/link";
 
 import { useRef, useState } from "react";
@@ -30,6 +31,7 @@ import examples from "./examples.json";
 
 type Cell = string | number | null | boolean;
 type Result = {
+  routing?: Step[];
   run_id?: string;
   stored?: boolean;
   question: string;
@@ -280,6 +282,22 @@ function Answer({
           )}
         </>
       )}
+      {r.routing?.length && !r.sample ? (
+        <details className="route-note">
+          <summary>
+            Why this route? · {r.routing.map((s) => s.tier).join(" → ")}
+          </summary>
+          {r.routing.map((s) => (
+            <p key={s.tier}>
+              <b>{s.model || "Local"}</b> · {s.reason} · {s.status} · {s.ms} ms
+              · {s.tokens} tokens
+            </p>
+          ))}
+          <Link href="/router">
+            View Router <ArrowRight size={15} />
+          </Link>
+        </details>
+      ) : null}
       <footer>
         <ShieldCheck />
         Read-only{" "}
@@ -390,6 +408,7 @@ export default function Home() {
         question,
         stored: res.headers.get("X-Run-Storage") === "stored",
       };
+      remember(item.routing);
       show(item);
       setHistory((old) => [item, ...old].slice(0, 20));
     } catch {
@@ -434,6 +453,9 @@ export default function Home() {
             <Link className="room-link" href="/evaluations">
               <ChartColumn size={19} />
               Evaluations
+            </Link>
+            <Link className="room-link" href="/router">
+              Router
             </Link>
           </nav>
           <button
