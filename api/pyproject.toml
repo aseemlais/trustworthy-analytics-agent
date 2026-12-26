@@ -13,6 +13,11 @@ dependencies = [
     "uvicorn",
 ]
 
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.26,<2",
+]
+
 [dependency-groups]
 dev = [
     "pytest",
@@ -25,6 +30,7 @@ dev = [
     "matplotlib>=3.11.2",
     "psycopg[binary]>=3.3.10",
     "python-dotenv>=1.2.4",
+    "mcp>=1.26,<2",
 ]
 
 [tool.pytest.ini_options]

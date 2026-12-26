@@ -1,0 +1,20 @@
+{
+  "inputs": [
+    {
+      "id": "retailReader",
+      "type": "promptString",
+      "description": "Neon retail_reader connection URL",
+      "password": true
+    }
+  ],
+  "servers": {
+    "trustworthy-retail": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["--directory", "${workspaceFolder}/api", "run", "--frozen", "--no-dev", "--extra", "mcp", "python", "-m", "app.mcp_server"],
+      "env": {
+        "RETAIL_READER_DATABASE_URL": "${input:retailReader}"
+      }
+    }
+  }
+}

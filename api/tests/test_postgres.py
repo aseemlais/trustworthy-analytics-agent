@@ -1,5 +1,7 @@
 """Run with PostgreSQL binaries on PATH. No network or Neon credentials required."""
 
+import asyncio
+import os
 import secrets
 import shutil
 import subprocess
@@ -8,6 +10,8 @@ from tempfile import TemporaryDirectory
 import psycopg
 import pytest
 from data.load_neon import READER, install, verify
+
+from check_mcp import check
 
 
 @pytest.mark.skipif(
@@ -77,6 +81,14 @@ def test_retail_reader(monkeypatch):
                     {"store_count": expected["stores"]}
                 ]
                 assert run.model is None and run.tokens == 0
+                assert (
+                    asyncio.run(
+                        asyncio.wait_for(
+                            check(os.environ["RETAIL_READER_DATABASE_URL"]), 45
+                        )
+                    )
+                    == expected["orders"]
+                )
                 # A deterministic wait in the disposable cluster exercises server cancellation.
                 with admin.transaction():
                     admin.execute("LOCK TABLE public.orders IN ACCESS EXCLUSIVE MODE")

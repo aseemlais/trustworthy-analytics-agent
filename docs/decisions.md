@@ -332,3 +332,7 @@ Freeze the balanced logistic model using only grouped training predictions. Maxi
 ## Task 22 — Production routing
 
 Use the tested rules and bounded cascade for live selection. The trained alternative tied the latest rules replay while using more tokens. Use existing guarded planning and a fresh attempt per tier to prevent cross-provider SQL or error sharing. Keep per-attempt metadata in the current tab instead of adding tables or exposing global history. The existing diagnostics summary retains final model and combined tokens.
+
+## Task 23 — Local MCP tools
+
+Use the official MCP Python SDK over stdio with a trusted client. A public SQL endpoint would need its own identity, access and quota controls. Keep the SDK optional outside development and reuse the existing reader guard. Return structured rows with decimal strings to avoid rounding. The server never needs provider or writer credentials.
