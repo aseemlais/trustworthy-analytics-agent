@@ -1,0 +1,174 @@
+[
+  {
+    "question": "Which region had the largest sales decline and which three stores contributed most to that decline?",
+    "plan": {
+      "metric": "net revenue",
+      "ranking": "decline",
+      "stores": 3
+    },
+    "expected": {
+      "regions": [
+        {
+          "region": "South",
+          "october": "9028403.00",
+          "november": "5545924.90",
+          "change": "-3482478.10"
+        },
+        {
+          "region": "North",
+          "october": "6670149.70",
+          "november": "6567470.10",
+          "change": "-102679.60"
+        }
+      ],
+      "store_region": "South",
+      "stores": [
+        {
+          "store_id": 11,
+          "october": "1830623.50",
+          "november": "72729.80",
+          "change": "-1757893.70"
+        },
+        {
+          "store_id": 12,
+          "october": "1863143.10",
+          "november": "120558.00",
+          "change": "-1742585.10"
+        },
+        {
+          "store_id": 17,
+          "october": "733605.70",
+          "november": "633997.50",
+          "change": "-99608.20"
+        }
+      ]
+    }
+  },
+  {
+    "question": "Which region led in net revenue and what was its top store?",
+    "plan": {
+      "metric": "net revenue",
+      "ranking": "november",
+      "stores": 1
+    },
+    "expected": {
+      "regions": [
+        {
+          "region": "West",
+          "october": "6194807.10",
+          "november": "6729901.20",
+          "change": "535094.10"
+        },
+        {
+          "region": "East",
+          "october": "6609256.50",
+          "november": "6637225.80",
+          "change": "27969.30"
+        },
+        {
+          "region": "North",
+          "october": "6670149.70",
+          "november": "6567470.10",
+          "change": "-102679.60"
+        },
+        {
+          "region": "South",
+          "october": "9028403.00",
+          "november": "5545924.90",
+          "change": "-3482478.10"
+        }
+      ],
+      "stores": [
+        {
+          "store_id": 31,
+          "october": "742241.70",
+          "november": "753293.90",
+          "change": "11052.20"
+        }
+      ],
+      "store_region": "West"
+    }
+  },
+  {
+    "question": "Compare gross margin across regions.",
+    "plan": {
+      "metric": "gross margin",
+      "ranking": "november",
+      "stores": 0
+    },
+    "expected": {
+      "regions": [
+        {
+          "region": "West",
+          "october": "2856540.50",
+          "november": "3116196.38",
+          "change": "259655.88"
+        },
+        {
+          "region": "East",
+          "october": "3032315.58",
+          "november": "3052408.44",
+          "change": "20092.86"
+        },
+        {
+          "region": "North",
+          "october": "3040395.63",
+          "november": "3029260.85",
+          "change": "-11134.78"
+        },
+        {
+          "region": "South",
+          "october": "4161476.35",
+          "november": "2560361.15",
+          "change": "-1601115.20"
+        }
+      ],
+      "stores": []
+    }
+  },
+  {
+    "question": "Where did gross sales increase the most and which three stores gained the most there?",
+    "plan": {
+      "metric": "gross sales",
+      "ranking": "increase",
+      "stores": 3
+    },
+    "expected": {
+      "regions": [
+        {
+          "region": "West",
+          "october": "6450108.80",
+          "november": "7009461.40",
+          "change": "559352.60"
+        },
+        {
+          "region": "East",
+          "october": "6901627.40",
+          "november": "6970910.70",
+          "change": "69283.30"
+        }
+      ],
+      "store_region": "West",
+      "stores": [
+        {
+          "store_id": 40,
+          "october": "547767.30",
+          "november": "785400.20",
+          "change": "237632.90"
+        },
+        {
+          "store_id": 34,
+          "october": "496985.40",
+          "november": "695760.70",
+          "change": "198775.30"
+        },
+        {
+          "store_id": 33,
+          "october": "553504.50",
+          "november": "696972.20",
+          "change": "143467.70"
+        }
+      ]
+    }
+  }
+]

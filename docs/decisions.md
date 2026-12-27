@@ -364,3 +364,7 @@ See [the local guide](task25.md) for commands and limitations.
 ## Task 26 — Result-dependent regional analysis
 
 Use the existing two-period metric templates and one MCP session. The selected region comes from the November ranking, so parallel prefetch would read unnecessary store data. A restricted question grammar keeps the local experiment reproducible without another model decision. The optional region filter accepts only the four snapshot regions. Reconcile both months before returning a drill-down. Keep reference fixtures independent of SQL and separate from the official evaluation. See [Task 26](task26.md).
+
+## Task 26.1 — Bounded regional planning
+
+Use one optional Groq JSON action to select the existing metric, monetary ranking and store count. Reuse Task 26 validation and reconcile all stores before ranking changes. A free-form SQL agent would make it harder to enforce the same periods and group checks. Reference answers are private local fixtures outside the official benchmark. See [the guide](task261.md).
