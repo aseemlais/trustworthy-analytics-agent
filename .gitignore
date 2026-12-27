@@ -31,3 +31,4 @@ decisions-*.json
 /api/training-cases.json
 /api/paired-training.*
 /api/paired-training.before-0A000.bak
+/api/task25.jsonl

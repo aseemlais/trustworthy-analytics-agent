@@ -352,3 +352,11 @@ Preserve native mode for diagnosis and provide an explicit JSON action mode. Reu
 ## Task 24B — Bounded local graph execution
 
 Use an allowlisted count catalog and local arithmetic so the planner can express dependencies without supplying SQL. Two local MCP sessions avoid serializing all reads behind one server. Limit concurrency to two and suppress partial results on failure. Keep the experiment outside the web request path because session startup takes time and independent reads do not share a snapshot.
+
+## Task 25 — Local adaptive MCP execution
+
+Use a deterministic policy for the approved catalog of counts. The matched live trial favored a single SQL statement for compatible counts. A second model decision would add latency to a choice we can make from the plan and explicit execution instructions. Keep the public FastAPI route unchanged.
+
+One count uses one reader. Multiple counts share one guarded statement by default. Explicit separate reads can use two sessions. Ordered reads and separate reads with only one session use one worker. Arithmetic waits for its inputs and stays local, so model-supplied calculation names never enter SQL. Separate reads may see different snapshots. No automatic rerouting on guard rejection or timeout.
+
+See [the local guide](task25.md) for commands and limitations.
