@@ -368,3 +368,7 @@ Use the existing two-period metric templates and one MCP session. The selected r
 ## Task 26.1 — Bounded regional planning
 
 Use one optional Groq JSON action to select the existing metric, monetary ranking and store count. Reuse Task 26 validation and reconcile all stores before ranking changes. A free-form SQL agent would make it harder to enforce the same periods and group checks. Reference answers are private local fixtures outside the official benchmark. See [the guide](task261.md).
+
+## Task 26.2 — Investigate a regional decline
+
+Reuse Task 26.1 for target selection. Keep the follow-up deterministic, combining counts, gross sales and returned value in one store query and computing weighted average order value locally. A second concurrent query groups by category. Joining these grains directly risks double-counting orders. Verify each view against the regional totals and independent CSVs. Show alternative breakdowns separately and avoid causal claims. See [the results and guide](task262.md).

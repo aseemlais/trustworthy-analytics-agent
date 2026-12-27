@@ -29,6 +29,10 @@ async def fetch(client, metric, region=None):
     )
     if not sql:
         raise ValueError("No template")
+    return await guarded_rows(client, sql)
+
+
+async def guarded_rows(client, sql):
     normal = sql_guard.validate_sql(sql, require_retail=True)
     args = {"sql": sql}
     preview = await client.call_tool("validate_retail_sql", args)
