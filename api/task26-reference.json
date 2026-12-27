@@ -1,0 +1,203 @@
+{
+  "Rank regions by net revenue in November 2026 versus October 2026": {
+    "metric": "net revenue",
+    "year": 2026,
+    "regions": [
+      {
+        "region": "West",
+        "october": "6194807.10",
+        "november": "6729901.20",
+        "change": "535094.10"
+      },
+      {
+        "region": "East",
+        "october": "6609256.50",
+        "november": "6637225.80",
+        "change": "27969.30"
+      },
+      {
+        "region": "North",
+        "october": "6670149.70",
+        "november": "6567470.10",
+        "change": "-102679.60"
+      },
+      {
+        "region": "South",
+        "october": "9028403.00",
+        "november": "5545924.90",
+        "change": "-3482478.10"
+      }
+    ]
+  },
+  "Rank regions by net revenue in November 2026 versus October 2026 and show the top store in the leading region": {
+    "metric": "net revenue",
+    "year": 2026,
+    "regions": [
+      {
+        "region": "West",
+        "october": "6194807.10",
+        "november": "6729901.20",
+        "change": "535094.10"
+      },
+      {
+        "region": "East",
+        "october": "6609256.50",
+        "november": "6637225.80",
+        "change": "27969.30"
+      },
+      {
+        "region": "North",
+        "october": "6670149.70",
+        "november": "6567470.10",
+        "change": "-102679.60"
+      },
+      {
+        "region": "South",
+        "october": "9028403.00",
+        "november": "5545924.90",
+        "change": "-3482478.10"
+      }
+    ],
+    "top_store": {
+      "region": "West",
+      "store_id": 31,
+      "october": "742241.70",
+      "november": "753293.90",
+      "change": "11052.20"
+    }
+  },
+  "Rank regions by gross sales in November 2026 versus October 2026": {
+    "metric": "gross sales",
+    "year": 2026,
+    "regions": [
+      {
+        "region": "West",
+        "october": "6450108.80",
+        "november": "7009461.40",
+        "change": "559352.60"
+      },
+      {
+        "region": "East",
+        "october": "6901627.40",
+        "november": "6970910.70",
+        "change": "69283.30"
+      },
+      {
+        "region": "North",
+        "october": "6938449.60",
+        "november": "6844886.30",
+        "change": "-93563.30"
+      },
+      {
+        "region": "South",
+        "october": "9448346.50",
+        "november": "5800775.60",
+        "change": "-3647570.90"
+      }
+    ]
+  },
+  "Rank regions by gross sales in November 2026 versus October 2026 and show the top store in the leading region": {
+    "metric": "gross sales",
+    "year": 2026,
+    "regions": [
+      {
+        "region": "West",
+        "october": "6450108.80",
+        "november": "7009461.40",
+        "change": "559352.60"
+      },
+      {
+        "region": "East",
+        "october": "6901627.40",
+        "november": "6970910.70",
+        "change": "69283.30"
+      },
+      {
+        "region": "North",
+        "october": "6938449.60",
+        "november": "6844886.30",
+        "change": "-93563.30"
+      },
+      {
+        "region": "South",
+        "october": "9448346.50",
+        "november": "5800775.60",
+        "change": "-3647570.90"
+      }
+    ],
+    "top_store": {
+      "region": "West",
+      "store_id": 31,
+      "october": "785948.10",
+      "november": "786174.60",
+      "change": "226.50"
+    }
+  },
+  "Rank regions by gross margin in November 2026 versus October 2026": {
+    "metric": "gross margin",
+    "year": 2026,
+    "regions": [
+      {
+        "region": "West",
+        "october": "2856540.50",
+        "november": "3116196.38",
+        "change": "259655.88"
+      },
+      {
+        "region": "East",
+        "october": "3032315.58",
+        "november": "3052408.44",
+        "change": "20092.86"
+      },
+      {
+        "region": "North",
+        "october": "3040395.63",
+        "november": "3029260.85",
+        "change": "-11134.78"
+      },
+      {
+        "region": "South",
+        "october": "4161476.35",
+        "november": "2560361.15",
+        "change": "-1601115.20"
+      }
+    ]
+  },
+  "Rank regions by gross margin in November 2026 versus October 2026 and show the top store in the leading region": {
+    "metric": "gross margin",
+    "year": 2026,
+    "regions": [
+      {
+        "region": "West",
+        "october": "2856540.50",
+        "november": "3116196.38",
+        "change": "259655.88"
+      },
+      {
+        "region": "East",
+        "october": "3032315.58",
+        "november": "3052408.44",
+        "change": "20092.86"
+      },
+      {
+        "region": "North",
+        "october": "3040395.63",
+        "november": "3029260.85",
+        "change": "-11134.78"
+      },
+      {
+        "region": "South",
+        "october": "4161476.35",
+        "november": "2560361.15",
+        "change": "-1601115.20"
+      }
+    ],
+    "top_store": {
+      "region": "West",
+      "store_id": 31,
+      "october": "339274.24",
+      "november": "349853.07",
+      "change": "10578.83"
+    }
+  }
+}

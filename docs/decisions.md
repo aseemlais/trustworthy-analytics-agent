@@ -360,3 +360,7 @@ Use a deterministic policy for the approved catalog of counts. The matched live 
 One count uses one reader. Multiple counts share one guarded statement by default. Explicit separate reads can use two sessions. Ordered reads and separate reads with only one session use one worker. Arithmetic waits for its inputs and stays local, so model-supplied calculation names never enter SQL. Separate reads may see different snapshots. No automatic rerouting on guard rejection or timeout.
 
 See [the local guide](task25.md) for commands and limitations.
+
+## Task 26 — Result-dependent regional analysis
+
+Use the existing two-period metric templates and one MCP session. The selected region comes from the November ranking, so parallel prefetch would read unnecessary store data. A restricted question grammar keeps the local experiment reproducible without another model decision. The optional region filter accepts only the four snapshot regions. Reconcile both months before returning a drill-down. Keep reference fixtures independent of SQL and separate from the official evaluation. See [Task 26](task26.md).

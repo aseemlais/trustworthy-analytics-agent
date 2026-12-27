@@ -69,7 +69,7 @@ TOTALS = {
 INTERVAL = r"(\d{4}-\d{2}-\d{2}) to before (\d{4}-\d{2}-\d{2})"
 
 
-def comparison_sql(question: str) -> str | None:
+def comparison_sql(question: str, *, region: str | None = None) -> str | None:
     from datetime import date
 
     m = re.fullmatch(
@@ -92,6 +92,9 @@ def comparison_sql(question: str) -> str | None:
         return None
     if not start < end <= second < stop:
         return None
+    if region is not None and region not in ("North", "South", "East", "West"):
+        return None
+    region_filter = "" if region is None else f" AND r.name='{region}'"
     periods = [
         f"(o.order_date >= DATE '{a}' AND o.order_date < DATE '{b}')"
         for a, b in [(start, end), (second, stop)]
@@ -105,5 +108,5 @@ def comparison_sql(question: str) -> str | None:
     JOIN products p USING(product_id) JOIN customers c USING(customer_id)
     JOIN stores s USING(store_id) JOIN regions r USING(region_id)
     LEFT JOIN refunds f USING(order_item_id)
-    WHERE o.status='completed' AND ({periods[0]} OR {periods[1]})
+    WHERE o.status='completed' AND ({periods[0]} OR {periods[1]}){region_filter}
     GROUP BY {GROUPS[dimension]} ORDER BY {GROUPS[dimension]}"""
