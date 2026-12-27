@@ -103,6 +103,16 @@ def test_retail_reader(monkeypatch):
                     )
                     == 0
                 )
+                from task24 import demo
+
+                assert (
+                    asyncio.run(
+                        asyncio.wait_for(
+                            demo(os.environ["RETAIL_READER_DATABASE_URL"]), 45
+                        )
+                    )
+                    == 0
+                )
                 # A deterministic wait in the disposable cluster exercises server cancellation.
                 with admin.transaction():
                     admin.execute("LOCK TABLE public.orders IN ACCESS EXCLUSIVE MODE")

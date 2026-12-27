@@ -340,3 +340,7 @@ Use the official MCP Python SDK over stdio with a trusted client. A public SQL e
 ## Task 23.1 — First-party MCP client
 
 Keep the hosted executor as the default. Inject an MCP executor into the local agent so the browser API gains no new endpoint and the client reuses existing SQL checks and answer formatting. Run the synchronous planner in an AnyIO worker and send tool calls back to the session loop. Default to built-in metrics. Require an explicit Groq flag and disable cross-provider fallback in this command. Keep database failures separate from model errors.
+
+## Task 24 — Local bounded function calling
+
+Keep model-driven tool use opt-in and separate from production. The server validates each read and the model cannot replace validated SQL at execution. Return only metadata to the planner and calculate differences locally to limit exposure and avoid ungrounded numbers. Use deterministic sequences for reproducible protocol tests, and keep live provider evaluation separate.

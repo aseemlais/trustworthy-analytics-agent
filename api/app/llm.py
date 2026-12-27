@@ -500,3 +500,44 @@ def evaluation_plan(budget, replay, system, prompt):
         time.sleep(delay)
         record("backoff", retry=True)
     raise ModelUnavailable("provider_budget")
+
+
+async def tool_turn(client, target, messages, tools):
+    """One uncached native function call. The local experiment owns the turn budget."""
+    if target.provider != "groq":
+        raise ValueError("Expected Groq")
+    try:
+        response = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": "Bearer " + target.key},
+            json={
+                "model": target.model,
+                "messages": messages,
+                "tools": tools,
+                "tool_choice": "required",
+                "parallel_tool_calls": False,
+                "temperature": 0,
+                "max_completion_tokens": 1024,
+            },
+            timeout=12,
+        )
+        if response.status_code != 200:
+            raise ModelUnavailable(
+                f"provider_http_{response.status_code}",
+                retry_after(response.headers.get("retry-after")),
+            )
+        body = response.json()
+        (call,) = body["choices"][0]["message"]["tool_calls"]
+        if call["type"] != "function" or not re.fullmatch(r"[\w.-]{1,128}", call["id"]):
+            raise ValueError
+        name = call["function"]["name"]
+        args = call["function"]["arguments"]
+        if not isinstance(name, str) or not isinstance(args, str) or len(args) > 20000:
+            raise ValueError
+        tokens = int(body["usage"]["total_tokens"])
+        logger.info("model=%s tokens=%s", target.model, tokens)
+        return call["id"], name, args, tokens
+    except httpx.RequestError as exc:
+        raise ModelUnavailable("provider_network") from exc
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise ModelUnavailable("provider_format") from exc
