@@ -60,13 +60,16 @@ async def demo(url):
     return 0
 
 
-async def live(url, question, target):
+async def live(url, question, target, json_actions=False):
     async with (
         session(url) as (client, schema),
         httpx.AsyncClient(follow_redirects=False) as http,
     ):
         report = await tool_agent.run(
-            client, schema, question, partial(llm.tool_turn, http, target)
+            client,
+            schema,
+            question,
+            partial(llm.tool_turn, http, target, json_actions=json_actions),
         )
         print(json.dumps(report, indent=2))
         return int(
@@ -77,6 +80,11 @@ async def live(url, question, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--groq", metavar="QUESTION")
+    parser.add_argument(
+        "--json-actions",
+        action="store_true",
+        help="Use JSON actions instead of native Groq function calls",
+    )
     args = parser.parse_args()
     url = os.getenv(READER) or getpass("Reader URL (hidden): ").strip()
     if not url:
@@ -87,7 +95,7 @@ def main():
     target = llm.Target(
         "groq", os.getenv("ROUTER_STRONG_MODEL", "openai/gpt-oss-120b"), key
     )
-    return asyncio.run(live(url, args.groq, target))
+    return asyncio.run(live(url, args.groq, target, args.json_actions))
 
 
 if __name__ == "__main__":

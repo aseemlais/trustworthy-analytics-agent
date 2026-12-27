@@ -502,32 +502,108 @@ def evaluation_plan(budget, replay, system, prompt):
     raise ModelUnavailable("provider_budget")
 
 
-async def tool_turn(client, target, messages, tools):
+def tool_error(response):
+    try:
+        error = response.json()["error"]
+        code = error.get("code")
+        if code in (
+            "tool_use_failed",
+            "invalid_request_error",
+            "model_not_found",
+            "model_decommissioned",
+            "context_length_exceeded",
+            "invalid_value",
+            "json_validate_failed",
+            "invalid_tool_choice",
+        ):
+            return code
+        if error.get("failed_generation"):
+            return "generation_failed"
+        if error.get("param") in (
+            "tools",
+            "tool_choice",
+            "parallel_tool_calls",
+            "messages",
+            "temperature",
+            "max_completion_tokens",
+        ):
+            return "invalid_" + error["param"]
+    except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
+        pass
+    return "unspecified"
+
+
+async def tool_turn(client, target, messages, tools, *, json_actions=False):
     """One uncached native function call. The local experiment owns the turn budget."""
     if target.provider != "groq":
         raise ValueError("Expected Groq")
     try:
+        payload = {
+            "model": target.model,
+            "temperature": 0,
+            "max_completion_tokens": 1024,
+        }
+        if json_actions:
+            instruction = (
+                messages[0]["content"]
+                + ' Return only a JSON object with keys "name" (function name) and "arguments" (object, {} for no parameters). Available functions this turn: '
+                + json.dumps([t["function"] for t in tools])
+            )
+            payload.update(
+                response_format={"type": "json_object"},
+                messages=[
+                    {"role": "system", "content": instruction},
+                    {
+                        "role": "user",
+                        "content": json.dumps(
+                            {
+                                "question": messages[1]["content"],
+                                "history": messages[2:],
+                            }
+                        ),
+                    },
+                ],
+            )
+        else:
+            payload.update(
+                messages=messages,
+                tools=tools,
+                tool_choice="required",
+                parallel_tool_calls=False,
+            )
         response = await client.post(
             "https://api.groq.com/openai/v1/chat/completions",
             headers={"Authorization": "Bearer " + target.key},
-            json={
-                "model": target.model,
-                "messages": messages,
-                "tools": tools,
-                "tool_choice": "required",
-                "parallel_tool_calls": False,
-                "temperature": 0,
-                "max_completion_tokens": 1024,
-            },
+            json=payload,
             timeout=12,
         )
+        if response.status_code == 400:
+            raise ModelUnavailable("provider_http_400_" + tool_error(response))
         if response.status_code != 200:
             raise ModelUnavailable(
                 f"provider_http_{response.status_code}",
                 retry_after(response.headers.get("retry-after")),
             )
         body = response.json()
-        (call,) = body["choices"][0]["message"]["tool_calls"]
+        message = body["choices"][0]["message"]
+        if json_actions:
+            action = json.loads(message["content"])
+            if (
+                not isinstance(action, dict)
+                or set(action) != {"name", "arguments"}
+                or not isinstance(action["arguments"], dict)
+            ):
+                raise ValueError
+            call = {
+                "type": "function",
+                "id": f"json_{len(messages)}",
+                "function": {
+                    "name": action["name"],
+                    "arguments": json.dumps(action["arguments"]),
+                },
+            }
+        else:
+            (call,) = message["tool_calls"]
         if call["type"] != "function" or not re.fullmatch(r"[\w.-]{1,128}", call["id"]):
             raise ValueError
         name = call["function"]["name"]

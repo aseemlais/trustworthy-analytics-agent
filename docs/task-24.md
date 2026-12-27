@@ -44,3 +44,15 @@ The scripted experiment passed four checks on temporary PostgreSQL. The real mod
 The first three functions use MCP capabilities. The last three are local controls. The client advertises only actions valid at the current step. Unknown actions, repeated queries, SQL rejections and reader errors stop execution. One malformed JSON or field-set error may be corrected. No parallel calls. At most two reads and seven model turns with 1,024 completion tokens per turn. The loop timeout is 60 seconds after MCP initialization. The server still caps each read at 500 rows and sets a five-second statement timeout.
 
 Groq sees the question, authorized schema guidance, its previous calls including proposed SQL and limited metadata such as row counts. No database result rows, reader credentials or raw database exceptions enter the model messages. Keep the displayed results private. Since rows remain local, the model cannot directly reason about individual returned values. This pilot supports local arithmetic and ordered result sets, with no free-form model-generated final answer.
+
+## Task 24A — Sequential calls and HTTP 400
+
+The live loop requests one action per Groq turn. It waits for each tool result before requesting another action. The standard comparison uses six sequential decisions. A successful database read followed by HTTP 400 means the next model request failed. The existing status alone cannot identify the reason. Token totals cover only successful model responses processed by the client.
+
+Native mode now reports a safe error category, failed turn and offered tools on provider errors. No raw provider messages, keys or failed generations are printed. If native calling fails, try the following compatibility mode once.
+
+```bash
+uv run --frozen --no-dev --extra mcp python task24.py --json-actions --groq "Count stores and regions separately. How many more stores than regions are there?"
+```
+
+Here Groq chooses a function and arguments in a JSON object. The same local controller checks each choice. Database calls still use MCP. This tests model-directed sequencing independently of native function-call formatting. A new command starts from scratch. Avoid repeated retries on HTTP 400.

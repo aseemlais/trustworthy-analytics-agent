@@ -110,3 +110,37 @@ def test_native_call():
     client.post.return_value = httpx.Response(429, headers={"retry-after": "20"})
     with pytest.raises(llm.ModelUnavailable, match="provider_http_429"):
         asyncio.run(llm.tool_turn(client, target, [], []))
+
+
+def test_groq_error_is_sanitized():
+    response = httpx.Response(
+        400, json={"error": {"code": "tool_use_failed", "failed_generation": "private"}}
+    )
+    assert llm.tool_error(response) == "tool_use_failed"
+    assert (
+        llm.tool_error(httpx.Response(400, json={"error": {"code": "private"}}))
+        == "unspecified"
+    )
+
+
+def test_json_action_transport():
+    target = llm.Target("groq", "test", "mock")
+    client = AsyncMock()
+    message = {"content": json.dumps({"name": "retail_schema", "arguments": {}})}
+    client.post.return_value = httpx.Response(
+        200, json={"choices": [{"message": message}], "usage": {"total_tokens": 12}}
+    )
+    response = asyncio.run(
+        llm.tool_turn(
+            client,
+            target,
+            [{"content": "system"}, {"content": "question"}],
+            [tool_agent.contract("retail_schema")],
+            json_actions=True,
+        )
+    )
+    assert response == ("json_2", "retail_schema", "{}", 12)
+    payload = client.post.await_args.kwargs["json"]
+    assert (
+        "tools" not in payload and payload["response_format"]["type"] == "json_object"
+    )

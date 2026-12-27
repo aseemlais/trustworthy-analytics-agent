@@ -344,3 +344,7 @@ Keep the hosted executor as the default. Inject an MCP executor into the local a
 ## Task 24 — Local bounded function calling
 
 Keep model-driven tool use opt-in and separate from production. The server validates each read and the model cannot replace validated SQL at execution. Return only metadata to the planner and calculate differences locally to limit exposure and avoid ungrounded numbers. Use deterministic sequences for reproducible protocol tests, and keep live provider evaluation separate.
+
+## Task 24A — Diagnose Groq HTTP 400
+
+Preserve native mode for diagnosis and provide an explicit JSON action mode. Reuse the same allowlist, limits and validation path. Avoid automatic retries on rejected requests because the cause may be persistent and the user has a limited free quota.

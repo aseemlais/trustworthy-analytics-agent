@@ -215,7 +215,12 @@ async def run(client, schema, question, choose):
     except sql_guard.UnsafeQuery:
         return done("rejected")
     except llm.ModelUnavailable as exc:
-        return done(exc.reason, retry_after=exc.wait)
+        return done(
+            exc.reason,
+            retry_after=exc.wait,
+            failed_turn=len(ids) + 1,
+            available_tools=allowed,
+        )
     except (json.JSONDecodeError, RecursionError):
         return done("invalid_arguments")
     except TimeoutError:
