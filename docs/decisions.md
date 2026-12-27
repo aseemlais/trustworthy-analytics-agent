@@ -348,3 +348,7 @@ Keep model-driven tool use opt-in and separate from production. The server valid
 ## Task 24A — Diagnose Groq HTTP 400
 
 Preserve native mode for diagnosis and provide an explicit JSON action mode. Reuse the same allowlist, limits and validation path. Avoid automatic retries on rejected requests because the cause may be persistent and the user has a limited free quota.
+
+## Task 24B — Bounded local graph execution
+
+Use an allowlisted count catalog and local arithmetic so the planner can express dependencies without supplying SQL. Two local MCP sessions avoid serializing all reads behind one server. Limit concurrency to two and suppress partial results on failure. Keep the experiment outside the web request path because session startup takes time and independent reads do not share a snapshot.
