@@ -170,6 +170,10 @@ Schema: {COLUMNS}. Definitions: {definitions}.
 If previous_sql is supplied, it failed validation or execution. Correct it.{GUIDANCE}"""
     if replay is not None:
         system += SQL_GUIDE + replay.hint
+        if replay.example_id and budget and budget.target:
+            from app.memory import guidance
+
+            system += guidance(replay.example_id)
         if replay.cascade_deadline is not None:
             system += semantics.GUIDE
     prompt = json.dumps({"question": question, "previous_sql": previous})

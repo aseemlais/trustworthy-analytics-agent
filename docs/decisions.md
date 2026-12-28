@@ -390,3 +390,7 @@ Check the requested region before drilling down. Stop when the premise is false,
 ## Task 29 · Production feedback
 
 Use one immutable vote per stored run and a private pending view in Neon. A unique run key and browser ownership check prevent replay and cross-browser submissions. Use the existing database owner session for review instead of creating a public admin endpoint without account authentication. Keep benchmark review and corrections separate. Feedback alone provides no evidence of correctness.
+
+## Task 29.1 · Isolate the memory experiment
+
+Use owner-selected synthetic examples with explicit concept matching and a one-example budget. Copying production reviews into prompts would expose untrusted text across browsers. A fixed catalog lets us inspect every prompt addition and revoke a selection without training. Run paired private replays with a single Groq model before considering any production change. Keep reference SQL and feedback content outside retrieval.

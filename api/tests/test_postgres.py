@@ -72,6 +72,14 @@ def test_retail_reader(monkeypatch):
                     host=tmp, dbname="postgres", user=READER, password=password
                 ) as reader:
                     check_benchmark(reader)
+                from app.memory import EXAMPLES
+                from task291 import cases
+
+                for sql in [item[1] for item in EXAMPLES.values()] + [
+                    item[2] for item in cases()
+                ]:
+                    rows = execute_sql(sql)
+                    assert len(rows) == 1 and next(iter(rows[0].values())) is not None
 
                 from app.agent import ask
 
