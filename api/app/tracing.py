@@ -22,6 +22,7 @@ from app.live import ask
 logger = logging.getLogger("uvicorn.error")
 HOSTS = {"https://cloud.langfuse.com", "https://us.cloud.langfuse.com"}
 STAGES = {
+    "Return delay example",
     "combined",
     "single",
     "dag",

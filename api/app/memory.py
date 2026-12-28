@@ -1,4 +1,4 @@
-"""Opt-in example selection for private replays. Only code-owned text enters prompts."""
+"""Select fixed synthetic examples. Private pilots can exercise the full catalog."""
 
 import json
 import re
@@ -71,3 +71,24 @@ def guidance(key):
     if len(text.encode()) > 420:
         raise ValueError("Example exceeds prompt budget")
     return text
+
+
+# Production is narrower than the experimental matcher. Allow only a count of
+# return records with one day threshold and an explicit order-date anchor.
+_DELAY_COUNT = re.compile(
+    r"(?:please )?(?:find (?:the )?number of|count|how many|what is the number of) "
+    r"(?:returns|return records)(?: were| are)?(?: made| received| recorded| filed| happened| occurred| logged)? "
+    r"(?:at least|at most|more than|over|fewer than|less than|exactly|within|under) "
+    r"[0-9]{1,3} days? after (?:the )?(?:original )?(?:order|purchase)(?: date)?"
+    r"(?:,? including the purchase date)?[?.]?"
+)
+
+
+def approved_delay(question, model, setting):
+    if setting != "return_delay_v1" or model != "openai/gpt-oss-20b":
+        return False
+    text = " ".join(question.casefold().split())
+    return bool(
+        _DELAY_COUNT.fullmatch(text)
+        and retrieve(text, ("return_delay",)) == "return_delay"
+    )

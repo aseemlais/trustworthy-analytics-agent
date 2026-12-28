@@ -398,3 +398,7 @@ Use owner-selected synthetic examples with explicit concept matching and a one-e
 ## Task 29.2 · Test when to withhold memory
 
 Record the experimental arm independently of the selected example. Excluding unmatched questions would hide errors on similar requests. Repeat baseline prompts on controls to expose ordinary model variation. Use separate checkpoints for demo and owner-selected runs. Keep production unchanged pending live evidence.
+
+## Task 29.3 · Restrict production memory to return delays
+
+Enable only the owner-approved fixed demonstration on the tested Groq fast model. The two targeted pilots showed repeated recoveries for this pattern. We rejected automatic ingestion of reviews and broad prompt changes across providers because they would expose untrusted text or affect untested routes. Use the existing route reason and a fixed trace stage to show when a prompt includes the example. Preserve the unmodified prompt when disabled or unavailable.

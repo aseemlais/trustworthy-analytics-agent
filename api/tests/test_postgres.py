@@ -167,6 +167,7 @@ def check_diagnostics(admin, tmp, monkeypatch):
     monkeypatch.setenv(
         "APP_DATABASE_URL", f"host={tmp} dbname=postgres user=app_writer password={pw}"
     )
+    reader_url = os.environ["RETAIL_READER_DATABASE_URL"]
     monkeypatch.delenv("RETAIL_READER_DATABASE_URL", raising=False)
     monkeypatch.setenv("GROQ_MODEL", "fixture")
     monkeypatch.setenv("GROQ_API_KEY", "fixture")
@@ -272,6 +273,36 @@ def check_diagnostics(admin, tmp, monkeypatch):
     assert not admin.execute(
         "SELECT 1 FROM app.reviews WHERE run_id=%s", (first,)
     ).fetchone()
+    # The owner switch activates only a curated example. Real reader, writer
+    # and trace storage, with no external model calls or review content.
+    from app import memory
+    from task292 import CASES
+
+    monkeypatch.setenv("RETAIL_READER_DATABASE_URL", reader_url)
+    monkeypatch.setenv("ROUTER_FAST_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("ROUTER_STRONG_MODEL", "strong")
+    monkeypatch.setenv("ROUTER_MEMORY", "return_delay_v1")
+    question, reference = CASES["d3"]
+    seen = []
+
+    def respond(client, provider, model, key, system, prompt, **kwargs):
+        seen.append(system)
+        sql = memory.EXAMPLES["return_delay"][1].replace(">6", ">13")
+        return llm.Plan(status="answerable", sql=sql), {"http": 200, "tokens": 111}
+
+    monkeypatch.setattr(llm, "request_plan", respond)
+    response = client.post("/ask", json={"question": question}).json()
+    assert response["status"] == "ok"
+    assert response["rows"] == [{"records": admin.execute(reference).fetchone()[0]}]
+    assert memory.guidance("return_delay") in seen[0]
+    assert "Check totals" not in seen[0]
+    current = client.get("/control-room").json()[0]
+    assert current["run_id"] == response["run_id"]
+    assert "Return delay example" in [s["stage"] for s in current["steps"]]
+    assert all(
+        item["run_id"] != response["run_id"]
+        for item in other.get("/control-room").json()
+    )
     admin.execute("SET ROLE app_writer")
     for statement in [
         "SELECT question FROM app.runs",

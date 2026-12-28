@@ -174,6 +174,24 @@ If previous_sql is supplied, it failed validation or execution. Correct it.{GUID
             from app.memory import guidance
 
             system += guidance(replay.example_id)
+        elif (
+            replay.approved_delay
+            and budget
+            and budget.target
+            and budget.target.provider == "groq"
+        ):
+            from app.memory import guidance
+
+            # Optional context must never prevent ordinary planning. SQL output
+            # still goes through the mandatory guard, even on this fallback.
+            try:
+                example = guidance("return_delay")
+            except (KeyError, ValueError):
+                example = ""
+            if example:
+                system += example
+                replay.delay_used = True
+                record("Return delay example")
         if replay.cascade_deadline is not None:
             system += semantics.GUIDE
     prompt = json.dumps({"question": question, "previous_sql": previous})

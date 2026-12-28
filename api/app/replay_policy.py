@@ -30,6 +30,8 @@ class Replay:
     # A routed evaluation owns the retry loop across providers.
     cascade_deadline: float | None = None
     example_id: str | None = None
+    approved_delay: bool = False
+    delay_used: bool = False
 
 
 def classify(text):

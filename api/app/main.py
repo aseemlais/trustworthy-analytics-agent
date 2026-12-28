@@ -14,7 +14,7 @@ from anyio import from_thread
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import diagnostics, orchestrator, tracing, workspace
+from app import diagnostics, memory, orchestrator, tracing, workspace
 from app.agent import Run
 from app.metrics import metric_sql
 from app.sql_guard import execute_sql
@@ -62,6 +62,15 @@ async def lifespan(app):
         )
         logging.getLogger("uvicorn.error").info(
             "Private writer check %s", diagnostics.check_writer()
+        )
+        # Verify configuration on the deployed worker without spending model quota.
+        enabled = memory.approved_delay(
+            "Count returns more than 13 days after purchase.",
+            os.getenv("ROUTER_FAST_MODEL", "").strip(),
+            os.getenv("ROUTER_MEMORY"),
+        )
+        logging.getLogger("uvicorn.error").info(
+            "Return delay selector enabled=%s", enabled
         )
         Thread(target=tracing.verify, daemon=True).start()
     yield

@@ -3,7 +3,7 @@
 import os
 from time import monotonic
 
-from app import agent, diagnostics, llm
+from app import agent, diagnostics, llm, memory
 from app.cascade import Observation, cascade
 from app.replay_policy import Replay
 from app.router import Rules
@@ -55,12 +55,21 @@ def ask(question, *, execute=None):
         return agent.ask(question, execute=execute)
     start = monotonic()
     runs = []
+    delay_used = set()
 
     def observe(tier, calls, ms):
         if runs:
             diagnostics.record("repair", retry=True)
-        replay = Replay(cascade_deadline=start + 27)
+        replay = Replay(
+            cascade_deadline=start + 27,
+            approved_delay=tier == "fast"
+            and memory.approved_delay(
+                question, targets[tier].model, os.getenv("ROUTER_MEMORY")
+            ),
+        )
         run = agent.ask(question, target=targets[tier], replay=replay, execute=execute)
+        if replay.delay_used:
+            delay_used.add(tier)
         runs.append(run)
         if not replay.requests:
             if run.model:
@@ -93,6 +102,8 @@ def ask(question, *, execute=None):
             why = ", ".join(name for name, _ in signals) or "simple request"
         if step.tier == "local":
             why = "Local checks or built-in metric"
+        if step.tier in delay_used:
+            why += " · Used approved return-delay example"
         result.routing.append(
             agent.RouteStep(
                 tier=step.tier,
