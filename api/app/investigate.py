@@ -114,13 +114,26 @@ def findings(data, totals):
     }
 
 
-async def investigate(plan, first, second):
+async def investigate(plan, first, second, *, region_name=None):
     if plan != decline_plan() or first is second:
         raise ValueError("Invalid investigation")
     start = perf_counter()
     async with asyncio.timeout(35):
         regions = base.rank(await base.fetch(first, plan.metric), "region")
         declines = planner261.ordered(regions, "region", plan.ranking)
+        if region_name:
+            declines = [r for r in declines if r["region"] == region_name]
+            if not declines:
+                actual = next(r for r in regions if r["region"] == region_name)
+                return None, {
+                    "region": region_name,
+                    "actual": actual,
+                    "trace": {
+                        "reads": 1,
+                        "steps": ["rank_regions", "check_decline"],
+                        "execution_ms": round((perf_counter() - start) * 1000, 1),
+                    },
+                }
         if not declines:
             return None
         region = declines[0]

@@ -36,6 +36,7 @@ class RouteStep(BaseModel):
 
 
 class Run(BaseModel):
+    report: dict | None = None
     routing: list[RouteStep] = Field(default_factory=list)
     run_id: str = Field(default_factory=lambda: str(uuid4()))
     status: str = "error"

@@ -21,16 +21,18 @@ import {
   Trash2,
   TrendingUp,
   ShoppingBag,
-  Wallet,
+  Search,
   Check,
   Copy,
   ShieldCheck,
   LoaderCircle,
 } from "lucide-react";
+import { Report, type Result as AnalysisResult } from "./report";
 import examples from "./examples.json";
 
 type Cell = string | number | null | boolean;
 type Result = {
+  report?: AnalysisResult;
   routing?: Step[];
   run_id?: string;
   stored?: boolean;
@@ -51,11 +53,11 @@ const initial: Result = { ...examples[0], sample: true };
 const colors = ["#3478ef", "#14b482", "#ffb923", "#f2595d"];
 const labels = [
   "Sales by region",
-  "Gross margin",
-  "Completed orders",
-  "Average order value",
+  "Compare regions",
+  "Retail counts",
+  "Investigate a decline",
 ];
-const icons = [TrendingUp, ChartColumn, ShoppingBag, Wallet];
+const icons = [TrendingUp, ChartColumn, ShoppingBag, Search];
 const title = (key: string) =>
   key.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 const amount = (n: number) =>
@@ -199,7 +201,9 @@ function Answer({
           </button>
         )}
       </div>
-      {best && spec ? (
+      {r.report ? (
+        <Report result={r.report} question={r.question} />
+      ) : best && spec ? (
         <p className="summary">
           <strong>{String(best[spec.x])}</strong> had the highest{" "}
           {title(spec.y).toLowerCase()} at{" "}
@@ -446,9 +450,7 @@ export default function Home() {
               <Bookmark />
               Saved
             </button>
-            <Link className="room-link" href="/analysis">
-              Analysis
-            </Link>
+
             <Link className="room-link" href="/control-room">
               <Activity size={19} />
               Control Room
@@ -492,9 +494,7 @@ export default function Home() {
               </svg>
             </em>
           </h1>
-          <p>
-            Get answers, charts and SQL from your retail data in plain English.
-          </p>
+          <p>Ask a question, compare regions or investigate a sales decline.</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -535,7 +535,17 @@ export default function Home() {
             days. Keep personal details and secrets out.
           </small>
           <div className="chips">
-            {examples.map((ex, i) => {
+            {[
+              examples[0],
+              {
+                question:
+                  "Which region led in net revenue and what was its top store?",
+              },
+              {
+                question: "How many customers, orders and products do we have?",
+              },
+              { question: "Where did sales fall most, and what changed?" },
+            ].map((ex, i) => {
               const Icon = icons[i];
               return (
                 <button
@@ -593,8 +603,9 @@ export default function Home() {
             Choose a suggested question or type a metric, region and time
             period. Try “Show sales in the South region last month”. Sales means
             net revenue after returns. Explore the table and SQL to check the
-            answer. Custom questions may be sent to Groq. Avoid entering
-            sensitive information.
+            answer. For a deeper look, ask “Why did sales fall in North?”
+            Investigations compare November with October 2026. Custom questions
+            may be sent to Groq or Gemini. Avoid entering sensitive information.
           </p>
         ) : (
           <>

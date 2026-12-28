@@ -9,10 +9,11 @@ from threading import Lock, Thread
 from time import monotonic
 
 import psycopg
+from anyio import from_thread
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import diagnostics, tracing, workspace
+from app import diagnostics, orchestrator, tracing, workspace
 from app.agent import Run
 from app.metrics import metric_sql
 from app.sql_guard import execute_sql
@@ -125,7 +126,17 @@ def ask_endpoint(
             samesite="strict",
         )
     owner = browser_key(browser)
-    run, trace = tracing.run_agent(body.question)
+    decision = orchestrator.route(body.question)
+    if decision is None:
+        run, trace = tracing.run_agent(body.question)
+    else:
+        trace = diagnostics.Trace()
+        token = diagnostics.current.set(trace)
+        try:
+            # Share the API event loop and capacity lock with the legacy endpoint.
+            run = from_thread.run(orchestrator.answer, body.question, decision)
+        finally:
+            diagnostics.current.reset(token)
     if tracing.config():
         background.add_task(tracing.export, run, trace)
     saved = diagnostics.save(run, body.question, owner, trace)

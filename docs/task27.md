@@ -1,6 +1,6 @@
 # Task 27 · Production analysis workspace
 
-Open [Analysis](https://trustworthy-retail.vercel.app/analysis) or choose Analysis from Ask AI. All examples use synthetic retail data.
+Task 28 moved these tools to [Ask AI](https://trustworthy-retail.vercel.app/). See the [current workflow](task28.md). The following notes describe the original Task 27 release.
 
 1. **Investigate** runs the fixed November 2026 vs October 2026 decline investigation. It selects the region with the largest monetary loss, checks store totals, and reads financial and category data concurrently. The chart views describe the same change. The data cannot establish operational causes.
 2. **Compare regions** supports net revenue, gross sales and gross margin for the same months. Select an example or ask for the biggest monetary gains or declines and up to three stores in the first region. Zero changes are excluded from movement rankings. Ties use region name or store ID.

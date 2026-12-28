@@ -380,3 +380,9 @@ Use a deterministic offline template bound to the reviewed Task 26.2 snapshot. F
 ## Task 27 — Production workspace
 
 Keep standard questions on the original Ask AI route. Use a separate analysis page and limited request schema so the experiments cannot become a public SQL console. In-memory MCP streams avoid launching child interpreters on Render Free. Store results only in the current page and let users choose whether to export them. Curated workflows use known plans and reserve model quota for custom requests. See [the guide](task27.md).
+
+## Task 28 — One place to ask questions
+
+Use a small intent gate in FastAPI and reuse the existing model router. A separate mode selector made users choose an implementation before asking a business question. An extra model call on every request would add latency and consume quota even for fixed answers. Keep the old analysis API for compatibility. The browser now uses the same /ask request, ownership and trace path for reports and answers.
+
+Check the requested region before drilling down. Stop when the premise is false, disclose the default selection and clarify unsupported investigations. A constrained plan keeps the tool set private and allows the server to reconcile figures before presenting them. An open-ended agent cannot guarantee this for arbitrary metrics.

@@ -1,6 +1,6 @@
 # Trustworthy
 
-Retail analytics project. The current skeleton provides an API health check and a placeholder homepage. No credentials or external services are required.
+[Ask AI](https://trustworthy-retail.vercel.app/) answers retail questions, compares regions and investigates sales declines on synthetic PostgreSQL data. See the [workflow and interview guide](docs/task28.md).
 
 ## Local development
 
@@ -20,7 +20,7 @@ npm ci
 npm run dev
 ```
 
-Open the homepage on port 3000.
+Open the homepage on port 3000. For connected queries, set RETAIL_API_URL=http://localhost:8000 in the web environment and RETAIL_READER_DATABASE_URL in the API environment. Custom model planning also needs the provider settings in the environment examples.
 
 ## Checks
 

@@ -13,6 +13,11 @@ METRICS = {
 
 
 def metric_sql(question: str) -> str | None:
+    if re.fullmatch(
+        r"(?:(?:give me|show me|show) )?(?:a |the )?(?:business |retail |sales )?(?:performance )?(?:overview|summary)(?: for)? (?:november 2026|last month)[?.]?",
+        " ".join(question.lower().split()),
+    ):
+        return totals_sql(list(METRICS), False, None, True)
     if question.strip().lower().startswith("compare "):
         return comparison_sql(question)
     # Only unfiltered counts match. Regional and date qualifiers need a plan.
@@ -34,10 +39,17 @@ def metric_sql(question: str) -> str | None:
     if metric == "sales":
         metric = "net revenue"
     grouped = location == " by region"
+    return totals_sql([metric], grouped, region, period)
+
+
+def totals_sql(names, grouped, region, period):
+    columns = ", ".join(
+        f"{METRICS[name]} AS {name.replace(' ', '_')}" for name in names
+    )
     # Only fixed expressions and enumerated region names enter the SQL.
     sql = f"""WITH refunds AS (
     SELECT order_item_id, sum(quantity) AS qty FROM returns GROUP BY order_item_id)
-    SELECT {"r.name AS region," if grouped else ""} {METRICS[metric]} AS {metric.replace(" ", "_")}
+    SELECT {"r.name AS region," if grouped else ""} {columns}
     FROM orders o JOIN stores s USING(store_id) JOIN regions r USING(region_id)
     JOIN order_items i USING(order_id) JOIN products p USING(product_id)
     LEFT JOIN refunds f USING(order_item_id)

@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import re
 from functools import partial
 from time import perf_counter
 from typing import Literal
@@ -11,8 +12,10 @@ from fastapi import HTTPException
 from mcp.shared.memory import create_connected_server_and_client_session as session
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import hybrid, investigate, llm, parallel, planner261
+from app import diagnostics, hybrid, investigate, llm, parallel, planner261
 from app.mcp_server import server
+from app.router import Rules
+from app.routing_features import extract
 
 
 class Analysis(BaseModel):
@@ -55,6 +58,18 @@ async def plan(body):
     if body.mode == "regional" and q in REGIONAL:
         m, r, n = REGIONAL[q]
         return planner261.Plan(metric=m, ranking=r, stores=n), None, 0
+    if body.mode == "counts":
+        match = re.fullmatch(
+            r"(?:how many|count) ([a-z, ]+?)(?: do we have| are there)?[?.]?",
+            q.casefold(),
+        )
+        if match:
+            names = [
+                value.replace(" ", "_")
+                for value in re.split(r",\s*(?:and )?| and ", match[1])
+            ]
+            if len(names) >= 2 and set(names) <= parallel.CATALOG.keys():
+                return parallel.Plan(reads=names, calculations=[]), None, 0
     if body.mode == "counts" and q in COUNTS:
         ops = (
             [
@@ -69,8 +84,12 @@ async def plan(body):
             else []
         )
         return parallel.Plan(reads=["stores", "regions"], calculations=ops), None, 0
+    tier = Rules().decide(extract(q)).tier
+    model = os.getenv("ROUTER_FAST_MODEL") if tier == "fast" else None
     target = llm.Target(
-        "groq", os.environ["ROUTER_STRONG_MODEL"], os.environ["GROQ_API_KEY"]
+        "groq",
+        (model or os.environ["ROUTER_STRONG_MODEL"]).strip(),
+        os.environ["GROQ_API_KEY"].strip(),
     )
     async with httpx.AsyncClient() as http:
         choose = partial(llm.tool_turn, http, target, json_actions=True)
@@ -83,16 +102,41 @@ async def plan(body):
     return chosen, target.model, tokens
 
 
-async def execute(body):
+class Evidence:
+    """Keep SQL for the current response only. Never forward rows to the model."""
+
+    def __init__(self, client, queries):
+        self.client = client
+        self.queries = queries
+
+    async def call_tool(self, name, args):
+        result = await self.client.call_tool(name, args)
+        if name == "run_retail_sql" and not result.isError:
+            self.queries.append(args["sql"])
+        return result
+
+
+async def execute(body, region_name=None):
     start = perf_counter()
     chosen, model, tokens = await plan(body)
-    async with session(server) as a, session(server) as b:
+    diagnostics.record("provider" if model else "route", "groq" if model else "local")
+    queries = []
+    async with session(server) as first, session(server) as second:
+        a, b = Evidence(first, queries), Evidence(second, queries)
         if body.mode == "investigate":
-            result = await investigate.investigate(chosen, a, b)
+            result = await investigate.investigate(
+                chosen, a, b, region_name=region_name
+            )
             if not result:
                 raise RuntimeError
             _, data = result
-            summary = investigate.explain(data)
+            if "actual" in data:
+                actual = data["actual"]
+                summary = f"{region_name} did not decline. Net revenue changed by {actual['change']:+,.2f} INR. No store investigation was needed."
+            else:
+                summary = investigate.explain(data)
+                if not region_name:
+                    summary = "Showing the largest regional decline. " + summary
             trace = data.pop("trace")
         elif body.mode == "regional":
             data, trace = await planner261.execute(chosen, a)
@@ -111,7 +155,9 @@ async def execute(body):
                 ["calculate"] if chosen.calculations else []
             )
             summary = "Retail counts across the full dataset"
+    diagnostics.record(trace.get("strategy", body.mode))
     return {
+        "queries": queries,
         "mode": body.mode,
         "plan": chosen.model_dump(),
         "model": model,
@@ -123,13 +169,13 @@ async def execute(body):
     }
 
 
-async def run(body):
+async def run(body, region_name=None):
     if busy.locked():
         raise HTTPException(429, "Busy")
     async with busy:
         try:
             async with asyncio.timeout(45):
-                return await execute(body)
+                return await execute(body, region_name)
         except ValueError:
             raise HTTPException(422, "Unsupported request or invalid plan") from None
         except llm.ModelUnavailable as exc:
