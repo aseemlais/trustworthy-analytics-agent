@@ -402,3 +402,7 @@ Record the experimental arm independently of the selected example. Excluding unm
 ## Task 29.3 · Restrict production memory to return delays
 
 Enable only the owner-approved fixed demonstration on the tested Groq fast model. The two targeted pilots showed repeated recoveries for this pattern. We rejected automatic ingestion of reviews and broad prompt changes across providers because they would expose untrusted text or affect untested routes. Use the existing route reason and a fixed trace stage to show when a prompt includes the example. Preserve the unmodified prompt when disabled or unavailable.
+
+## Task 30 · Pin a deterministic baseline
+
+Use the existing isolated PostgreSQL test and the original 40-case rule report so pull requests can run without secrets, provider quota or private test data. Reject per-case regressions because net pass counts can hide a lost capability. Keep timing informational because hardware varies. Prefer browser-local comparisons and a labeled static snapshot over a public artifact proxy. Keep full model runs manual to preserve quota and distinguish provider availability from rule coverage.

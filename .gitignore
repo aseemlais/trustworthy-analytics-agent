@@ -34,3 +34,4 @@ decisions-*.json
 /api/task25.jsonl
 
 /api/approved-291.json
+/api/regression-report.json

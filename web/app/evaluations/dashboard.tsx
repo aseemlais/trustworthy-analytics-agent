@@ -11,6 +11,7 @@ import {
   Sparkles,
   CheckCheck,
 } from "lucide-react";
+import Regression from "./regression";
 import { Comparison, Robustness } from "./comparison";
 import full from "./task18.json";
 import data from "./reports.json";
@@ -223,6 +224,7 @@ export default function Dashboard() {
           {[
             "Model comparison",
             "SQL robustness",
+            "Regression tracking",
             "Earlier reports & import",
           ].map((v) => (
             <button
@@ -238,6 +240,8 @@ export default function Dashboard() {
           <Comparison />
         ) : view === "SQL robustness" ? (
           <Robustness />
+        ) : view === "Regression tracking" ? (
+          <Regression />
         ) : (
           <>
             <div className={s.title}>

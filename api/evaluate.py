@@ -215,13 +215,15 @@ def main():
     mode = "rules" if args.rules_only else "live"
     report = {
         "mode": mode,
+        "benchmark_sha256": APPROVED_SHA
+        if args.approved_200
+        else hashlib.sha256(DATA.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "model": os.getenv("GROQ_MODEL"),
         "pending_review": sum(not c["verified_by_human"] for c in cases),
         **evaluate(cases, args.pause),
     }
     suffix = "-" + "-".join(c["id"] for c in cases) if args.ids else ""
     if args.approved_200:
-        report["benchmark_sha256"] = APPROVED_SHA
         suffix = "-200" + suffix
     path = Path(f"baseline-{mode}-{args.split}{suffix}.json")
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")

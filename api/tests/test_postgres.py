@@ -72,6 +72,12 @@ def test_retail_reader(monkeypatch):
                     host=tmp, dbname="postgres", user=READER, password=password
                 ) as reader:
                     check_benchmark(reader)
+                from regression import check_rules
+
+                with monkeypatch.context() as offline:
+                    for key in ("GROQ_MODEL", "GROQ_API_KEY", "GEMINI_API_KEY"):
+                        offline.delenv(key, raising=False)
+                    check_rules()
                 from app.memory import EXAMPLES
                 from task291 import cases
                 from task292 import CASES

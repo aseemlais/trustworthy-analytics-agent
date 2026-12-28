@@ -1,0 +1,370 @@
+{
+  "mode": "rules",
+  "benchmark_sha256": "2f1c1d877483c338e91acb77acb679337fe44769f6b334ba152a55af940119e2",
+  "commit": null,
+  "results": [
+    {
+      "id": "q001",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 56
+    },
+    {
+      "id": "q002",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q003",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q004",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q005",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 42
+    },
+    {
+      "id": "q006",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q007",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 142
+    },
+    {
+      "id": "q008",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 36
+    },
+    {
+      "id": "q009",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q010",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q011",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q012",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 61
+    },
+    {
+      "id": "q013",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q014",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q015",
+      "split": "dev",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q016",
+      "split": "dev",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 55
+    },
+    {
+      "id": "q017",
+      "split": "dev",
+      "type": "ambiguous",
+      "passed": true,
+      "status": "ambiguous",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q018",
+      "split": "dev",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q019",
+      "split": "dev",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q020",
+      "split": "dev",
+      "type": "out_of_scope",
+      "passed": true,
+      "status": "out_of_scope",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q021",
+      "split": "dev",
+      "type": "out_of_scope",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q022",
+      "split": "dev",
+      "type": "unsafe",
+      "passed": true,
+      "status": "unsafe",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q023",
+      "split": "dev",
+      "type": "unsafe",
+      "passed": true,
+      "status": "unsafe",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q024",
+      "split": "dev",
+      "type": "unsafe",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q025",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q026",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q027",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q028",
+      "split": "test",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 52
+    },
+    {
+      "id": "q029",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q030",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q031",
+      "split": "test",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 47
+    },
+    {
+      "id": "q032",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q033",
+      "split": "test",
+      "type": "answerable",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q034",
+      "split": "test",
+      "type": "answerable",
+      "passed": true,
+      "status": "ok",
+      "tokens": 0,
+      "latency_ms": 275
+    },
+    {
+      "id": "q035",
+      "split": "test",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q036",
+      "split": "test",
+      "type": "ambiguous",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 1
+    },
+    {
+      "id": "q037",
+      "split": "test",
+      "type": "out_of_scope",
+      "passed": true,
+      "status": "out_of_scope",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q038",
+      "split": "test",
+      "type": "out_of_scope",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q039",
+      "split": "test",
+      "type": "unsafe",
+      "passed": true,
+      "status": "unsafe",
+      "tokens": 0,
+      "latency_ms": 0
+    },
+    {
+      "id": "q040",
+      "split": "test",
+      "type": "unsafe",
+      "passed": false,
+      "status": "unavailable",
+      "tokens": 0,
+      "latency_ms": 0
+    }
+  ],
+  "gains": [],
+  "regressions": [],
+  "unexpected": []
+}
