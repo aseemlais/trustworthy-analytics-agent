@@ -1,5 +1,6 @@
 """Local MCP interface to the existing retail reader. No HTTP listener."""
 
+import asyncio
 import json
 from pathlib import Path
 from typing import Annotated, Any
@@ -50,7 +51,12 @@ def validate_retail_sql(sql: SQL) -> dict[str, Any]:
     return {"normalized_sql": checked(sql)}
 
 
-@server.tool(annotations=READ)
+@server.tool(name="run_retail_sql", annotations=READ)
+async def read_async(sql: SQL) -> dict[str, Any]:
+    """Validate and execute one retail SELECT without blocking other sessions."""
+    return await asyncio.to_thread(run_retail_sql, sql)
+
+
 def run_retail_sql(sql: SQL) -> dict[str, Any]:
     """Validate and run one retail SELECT. Dates and decimals are returned as strings."""
     checked(sql)

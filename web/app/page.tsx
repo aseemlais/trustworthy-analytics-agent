@@ -446,6 +446,9 @@ export default function Home() {
               <Bookmark />
               Saved
             </button>
+            <Link className="room-link" href="/analysis">
+              Analysis
+            </Link>
             <Link className="room-link" href="/control-room">
               <Activity size={19} />
               Control Room

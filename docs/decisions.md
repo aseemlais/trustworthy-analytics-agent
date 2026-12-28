@@ -376,3 +376,7 @@ Reuse Task 26.1 for target selection. Keep the follow-up deterministic, combinin
 ## Task 26.3 — Grounded reporting
 
 Use a deterministic offline template bound to the reviewed Task 26.2 snapshot. Free-form generation would add a model call and could change numbers or invent causal explanations. Keep the two financial breakdowns separate. Offer an optional guarded reader verification for reproducibility. See [the reporting guide](task263.md).
+
+## Task 27 — Production workspace
+
+Keep standard questions on the original Ask AI route. Use a separate analysis page and limited request schema so the experiments cannot become a public SQL console. In-memory MCP streams avoid launching child interpreters on Render Free. Store results only in the current page and let users choose whether to export them. Curated workflows use known plans and reserve model quota for custom requests. See [the guide](task27.md).

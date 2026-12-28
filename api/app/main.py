@@ -12,7 +12,7 @@ import psycopg
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import diagnostics, tracing
+from app import diagnostics, tracing, workspace
 from app.agent import Run
 from app.metrics import metric_sql
 from app.sql_guard import execute_sql
@@ -166,3 +166,12 @@ def control_room(request: Request, response: Response):
         return diagnostics.recent_runs(browser_key(browser))
     except (KeyError, ValueError, psycopg.Error):
         raise HTTPException(503, "Run history is temporarily unavailable.") from None
+
+
+@app.post("/analysis")
+async def analysis_endpoint(
+    body: workspace.Analysis, request: Request, response: Response
+):
+    check_rate(request.client.host if request.client else "unknown")
+    response.headers["Cache-Control"] = "private, no-store"
+    return await workspace.run(body)
