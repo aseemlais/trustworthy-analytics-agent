@@ -1,4 +1,5 @@
 "use client";
+import Feedback from "./feedback";
 import { remember, type Step } from "./router/history";
 import Link from "next/link";
 
@@ -302,6 +303,7 @@ function Answer({
           </Link>
         </details>
       ) : null}
+      {r.run_id && r.stored && !r.sample && <Feedback id={r.run_id} />}
       <footer>
         <ShieldCheck />
         Read-only{" "}

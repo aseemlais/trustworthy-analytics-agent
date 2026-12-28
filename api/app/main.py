@@ -7,6 +7,7 @@ from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
 from threading import Lock, Thread
 from time import monotonic
+from typing import Literal
 
 import psycopg
 from anyio import from_thread
@@ -186,3 +187,42 @@ async def analysis_endpoint(
     check_rate(request.client.host if request.client else "unknown")
     response.headers["Cache-Control"] = "private, no-store"
     return await workspace.run(body)
+
+
+class Feedback(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    run_id: str = Field(pattern=r"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$")
+    helpful: bool
+    category: (
+        Literal["numbers", "intent", "metric", "incomplete", "refusal", "other"] | None
+    ) = None
+    comment: str = Field(default="", max_length=400)
+
+
+@app.post("/feedback")
+def feedback(body: Feedback, request: Request, response: Response):
+    check_rate("feedback:" + (request.client.host if request.client else "unknown"))
+    response.headers["Cache-Control"] = "private, no-store"
+    if body.helpful != (body.category is None) or diagnostics.SENSITIVE.search(
+        body.comment
+    ):
+        raise HTTPException(422, "Check the category and remove sensitive details.")
+    browser = request.cookies.get(COOKIE, "")
+    if re.fullmatch(r"[A-Za-z0-9_-]{43}", browser):
+        try:
+            with diagnostics.connect() as db:
+                saved = db.execute(
+                    "SELECT app.submit_feedback(%s,%s,%s,%s,%s) AS saved",
+                    (
+                        body.run_id,
+                        browser_key(browser),
+                        body.helpful,
+                        body.category,
+                        body.comment or None,
+                    ),
+                ).fetchone()["saved"]
+            if saved:
+                return {"saved": True}
+        except (KeyError, ValueError, psycopg.Error):
+            raise HTTPException(503, "Feedback unavailable") from None
+    raise HTTPException(404, "Run unavailable or feedback already submitted")

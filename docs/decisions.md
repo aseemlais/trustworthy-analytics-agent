@@ -386,3 +386,7 @@ Keep standard questions on the original Ask AI route. Use a separate analysis pa
 Use a small intent gate in FastAPI and reuse the existing model router. A separate mode selector made users choose an implementation before asking a business question. An extra model call on every request would add latency and consume quota even for fixed answers. Keep the old analysis API for compatibility. The browser now uses the same /ask request, ownership and trace path for reports and answers.
 
 Check the requested region before drilling down. Stop when the premise is false, disclose the default selection and clarify unsupported investigations. A constrained plan keeps the tool set private and allows the server to reconcile figures before presenting them. An open-ended agent cannot guarantee this for arbitrary metrics.
+
+## Task 29 · Production feedback
+
+Use one immutable vote per stored run and a private pending view in Neon. A unique run key and browser ownership check prevent replay and cross-browser submissions. Use the existing database owner session for review instead of creating a public admin endpoint without account authentication. Keep benchmark review and corrections separate. Feedback alone provides no evidence of correctness.

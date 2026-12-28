@@ -146,6 +146,7 @@ def check_diagnostics(admin, tmp, monkeypatch):
 
     admin.execute((Path(__file__).parents[1] / "migrations/009.sql").read_text())
     admin.execute((Path(__file__).parents[1] / "migrations/011.sql").read_text())
+    admin.execute((Path(__file__).parents[1] / "migrations/029.sql").read_text())
     pw = secrets.token_hex(24)
     admin.execute(f"ALTER ROLE app_writer PASSWORD '{pw}'")
     monkeypatch.setenv(
@@ -190,6 +191,34 @@ def check_diagnostics(admin, tmp, monkeypatch):
     assert other.get("/control-room").json() == []
     other.post("/ask", json={"question": "Sales?"})
     assert other.get(path).status_code == 404
+    payload = {
+        "run_id": first,
+        "helpful": False,
+        "category": "numbers",
+        "comment": "Check totals",
+    }
+    assert other.post("/feedback", json=payload).status_code == 404
+    for extra in [
+        {"comment": "gsk_private"},
+        {"category": None},
+        {"decision": "confirmed"},
+        {"comment": "x" * 401},
+    ]:
+        assert client.post("/feedback", json=payload | extra).status_code == 422
+    assert client.post("/feedback", json=payload).json() == {"saved": True}
+    assert client.post("/feedback", json=payload).status_code == 404
+    assert admin.execute(
+        "SELECT category,comment FROM app.feedback_queue"
+    ).fetchone() == ("numbers", "Check totals")
+    admin.execute(
+        "UPDATE app.reviews SET decision='corrected',correction='Use completed orders',decided_at=now() WHERE run_id=%s",
+        (first,),
+    )
+    assert not admin.execute("SELECT 1 FROM app.feedback_queue").fetchone()
+    assert (
+        client.post("/feedback", json={"run_id": second, "helpful": True}).status_code
+        == 200
+    )
     listing = client.get("/control-room")
     assert "no-store" in listing.headers["cache-control"]
     runs = listing.json()
@@ -225,9 +254,14 @@ def check_diagnostics(admin, tmp, monkeypatch):
     assert not admin.execute(
         "SELECT 1 FROM app.steps WHERE run_id=%s", (first,)
     ).fetchone()
+    assert not admin.execute(
+        "SELECT 1 FROM app.reviews WHERE run_id=%s", (first,)
+    ).fetchone()
     admin.execute("SET ROLE app_writer")
     for statement in [
         "SELECT question FROM app.runs",
+        "SELECT * FROM app.feedback_queue",
+        "UPDATE app.reviews SET decision='confirmed'",
         "DELETE FROM public.orders WHERE false",
         "SELECT * FROM app.steps",
     ]:

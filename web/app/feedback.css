@@ -1,0 +1,63 @@
+.feedback29 {
+  border-top: 1px solid #e3eaf4;
+  margin-top: 20px;
+  padding-top: 16px;
+  color: #425470;
+  font-size: 14px;
+}
+.feedback29 :is(div, span) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.feedback29 span {
+  color: #08785f;
+}
+.feedback29 button {
+  padding: 6px 12px;
+  border: 1px solid #d6e1ef;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.feedback29 button:hover,
+.feedback29 button[aria-expanded="true"] {
+  background: #eef6ff;
+  color: #1256bf;
+}
+.feedback29 form {
+  position: static;
+  display: grid;
+  gap: 12px;
+  max-width: 540px;
+  margin: 16px 0;
+  padding: 16px;
+  background: #f5f8fc;
+  border: 0;
+  box-shadow: none;
+  border-radius: 12px;
+  height: auto;
+}
+.feedback29 :is(select, textarea) {
+  display: block;
+  width: 100%;
+  color: #16243d;
+  background: white;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #c9d6e8;
+  border-radius: 7px;
+  font: inherit;
+}
+.feedback29 form button {
+  position: static;
+  justify-self: start;
+  background: #145dc8;
+  color: white;
+  padding: 9px 14px;
+  width: auto;
+  height: auto;
+}
