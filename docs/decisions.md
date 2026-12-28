@@ -394,3 +394,7 @@ Use one immutable vote per stored run and a private pending view in Neon. A uniq
 ## Task 29.1 · Isolate the memory experiment
 
 Use owner-selected synthetic examples with explicit concept matching and a one-example budget. Copying production reviews into prompts would expose untrusted text across browsers. A fixed catalog lets us inspect every prompt addition and revoke a selection without training. Run paired private replays with a single Groq model before considering any production change. Keep reference SQL and feedback content outside retrieval.
+
+## Task 29.2 · Test when to withhold memory
+
+Record the experimental arm independently of the selected example. Excluding unmatched questions would hide errors on similar requests. Repeat baseline prompts on controls to expose ordinary model variation. Use separate checkpoints for demo and owner-selected runs. Keep production unchanged pending live evidence.

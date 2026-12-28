@@ -74,15 +74,16 @@ def schedule(keys):
 
 
 def summary(rows):
-    paired = {r["id"] for r in rows if r["example"]} & {
-        r["id"] for r in rows if not r["example"]
+    def with_memory(r):
+        return r.get("arm") == "memory" if "arm" in r else bool(r["example"])
+
+    paired = {r["id"] for r in rows if with_memory(r)} & {
+        r["id"] for r in rows if not with_memory(r)
     }
     scores = {}
     for arm in ("baseline", "memory"):
         group = [
-            r
-            for r in rows
-            if r["id"] in paired and bool(r["example"]) == (arm == "memory")
+            r for r in rows if r["id"] in paired and with_memory(r) == (arm == "memory")
         ]
         if group:
             scores[arm] = {r["id"] for r in group if r["passed"]}
@@ -105,7 +106,7 @@ def summary(rows):
         )
 
 
-def main():
+def main(schedule=schedule, summary=summary, version="291"):
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["check", "live", "summary"])
     parser.add_argument(
@@ -134,15 +135,23 @@ def main():
     )
     for key in keys:
         print(key, len(memory.guidance(key).encode()), "prompt bytes")
-    for _, _, sql, _ in tasks:
+    for _, _, sql, *_ in tasks:
         sql_guard.validate_sql(sql, require_retail=True)
     if args.mode == "check":
+        if version == "292":
+            print(
+                "Examples selected",
+                sum(bool(t[3]) for t in tasks),
+                "of 24. All 12 controls abstained.",
+            )
         print(len(tasks), "scheduled calls. Offline checks passed.")
         return
     fingerprint = hashlib.sha256(
         json.dumps([model, keys, tasks, memory.EXAMPLES, 1]).encode()
     ).hexdigest()
-    path = Path("pilot-291-owner.json" if args.approved else "pilot-291.json")
+    path = Path(
+        f"pilot-{version}-owner.json" if args.approved else f"pilot-{version}.json"
+    )
     state = (
         json.loads(path.read_text())
         if path.exists()
@@ -156,9 +165,12 @@ def main():
     )
     if state["config"] != fingerprint:
         raise SystemExit("Configuration changed. Use a separate folder.")
+    if version == "292":
+        state["selection"] = "owner" if args.approved else "synthetic"
     rows = state["results"]
     if len(rows) > len(tasks) or any(
         (r["id"], r["example"]) != (t[0], t[3])
+        or (version == "292" and r["arm"] != t[4])
         for r, t in zip(rows, tasks, strict=False)
     ):
         raise ValueError("Unexpected checkpoint order")
@@ -169,9 +181,11 @@ def main():
         raise SystemExit("Wait for the cooldown before resuming.")
     configure_reader()
     target = llm.Target("groq", model, getpass("Free Groq key (hidden): ").strip())
-    for cid, q, sql, key in tasks[len(rows) :]:
+    for cid, q, sql, key, *arm in tasks[len(rows) :]:
         gold = sql_guard.execute_sql(sql)
-        if len(gold) != 1 or None in gold[0].values():
+        if not 0 < len(gold) < sql_guard.MAX_ROWS or any(
+            None in item.values() for item in gold
+        ):
             raise ValueError("Bad reference")
         time.sleep(max(0, state.get("next_call", 0) - time.time()))
         replay = Replay(cascade_deadline=time.monotonic() + 27, example_id=key)
@@ -186,6 +200,13 @@ def main():
             "ms": run.latency_ms,
             "passed": run.status == "ok" and matches(gold, run.rows, False),
         }
+        if arm:
+            row["arm"] = arm[0]
+            last = replay.attempts[-1] if replay.attempts else {}
+            row["issue"] = last.get("error") or (
+                "mismatch" if run.status == "ok" and not row["passed"] else None
+            )
+            row["sqlstate"] = last.get("sqlstate")
         pause = run.status in ("unavailable", "timeout")
         state["interruptions" if pause else "results"].append(row)
         state["next_call"] = time.time() + 12
@@ -196,7 +217,7 @@ def main():
         tmp.replace(path)
         print(
             cid,
-            key or "baseline",
+            key or (arm[0] + " (no example)" if arm else "baseline"),
             run.status,
             row["http"],
             "PAUSED" if pause else "PASS" if row["passed"] else "FAIL",
@@ -218,10 +239,14 @@ def main():
     summary(rows)
 
 
-if __name__ == "__main__":
+def entry(*args):
     try:
-        main()
+        main(*args)
     except (ValueError, KeyError, psycopg.Error, OSError, TimeoutError) as exc:
         raise SystemExit(
             f"Stopped ({type(exc).__name__}). Check configuration, checkpoint and reader."
         ) from None
+
+
+if __name__ == "__main__":
+    entry()

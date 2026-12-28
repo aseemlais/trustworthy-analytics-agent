@@ -74,6 +74,13 @@ def test_retail_reader(monkeypatch):
                     check_benchmark(reader)
                 from app.memory import EXAMPLES
                 from task291 import cases
+                from task292 import CASES
+
+                for _, sql in CASES.values():
+                    check_rows = execute_sql(sql)
+                    assert 0 < len(check_rows) < 500 and all(
+                        None not in r.values() for r in check_rows
+                    )
 
                 for sql in [item[1] for item in EXAMPLES.values()] + [
                     item[2] for item in cases()
