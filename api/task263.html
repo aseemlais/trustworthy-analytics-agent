@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>South • November 2026 | Revenue review</title>
+<style>
+*{box-sizing:border-box}body{background:#edf2f4;color:#132c42;margin:0;font:16px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}
+article{max-width:960px;margin:28px auto;background:white;padding:5%;border-top:6px solid #057b71}
+header,footer,.cards{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header,footer{font-size:12px;letter-spacing:1.1px;font-weight:bold;text-transform:uppercase;color:#006e65}
+header{padding-bottom:18px;border-bottom:1px solid #cad7dd}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.07;letter-spacing:-1.6px;margin:28px 0 16px;max-width:780px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 12px}p{margin:10px 0 16px} .lead{font-size:18px;color:#365367}
+.cards{background:#102d45;color:white;padding:20px;border-radius:10px;margin:22px 0}
+.cards div{flex:1}.cards strong{display:block;font-size:clamp(20px,2.6vw,28px);letter-spacing:-.6px}
+.cards small{color:#cae2ea}.cards div:last-child strong{color:#77e1ca}
+.bar{display:grid;grid-template-columns:117px 1fr 128px;gap:12px;align-items:center;font-size:14px;margin:9px 0}
+.track{height:12px;background:#eff3f6;border-radius:2px}i{display:block;height:100%;border-radius:2px}
+.loss{background:#c84c37}.gain{background:#008577}.bar b{text-align:right}
+aside{padding:14px 18px;background:#e7f6f2;border-left:4px solid #008577;margin:18px 0}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+td,th{text-align:right;padding:8px;border-bottom:1px solid #dce5e9}th:first-child{text-align:left}
+thead{color:#426174;background:#eff4f6}tbody tr:first-child{font-weight:bold}.stores tbody tr:nth-child(-n+2){background:#fff3ed;font-weight:bold}
+.down{color:#a63220}.up{color:#006f61}.note{font-size:14px;color:#486173}
+footer{margin-top:24px;padding-top:14px;border-top:1px solid #cad7dd;font-size:10px}
+@media screen and (max-width:680px){article{margin:0 0 14px}.cards{display:block}.cards div+div{margin-top:12px}.bar{grid-template-columns:92px 1fr 99px;font-size:12px;gap:5px}header{font-size:10px}.lead{font-size:16px}}
+@page{size:A4;margin:14mm}
+@media print{*{print-color-adjust:exact}body{background:white;font-size:14px}article{padding:18px 0 0;margin:0;break-after:page}article:last-child{break-after:auto}h1{font-size:35px;margin:20px 0 12px}.lead{font-size:16px}h2{font-size:18px;margin:20px 0 8px}.cards{padding:14px;margin:16px 0}.cards strong{font-size:23px}td,th{padding:6px}table,.note{font-size:13px}.scroll{overflow:visible}footer{margin-top:16px}}
+</style></head><body>
+<article>
+<header><span>Trustworthy AI &nbsp; / &nbsp; Retail analytics</span><span>South &nbsp; · &nbsp; November 2026</span></header>
+<h1>South revenue fell $pct% as orders dropped at two stores</h1>
+<p class="lead">Stores 11 and 12 went from $old completed orders in October to $new in November. The other eight stores together gained $offset orders. Average order value rose across the region.</p>
+<div class="cards"><div><small>Net revenue change (INR)</small><strong>$net</strong></div><div><small>Order change</small><strong>$orders</strong></div><div><small>Order value change (INR)</small><strong>$aov</strong></div></div>
+<h2>How order volume and value affected revenue</h2>
+$drivers
+<p class="note">The volume calculation holds October’s unrounded average order value constant. The remaining change reflects the higher average value across November’s completed orders.</p>
+<h2>Regional results</h2>
+<div class="scroll"><table aria-label="South monthly results"><thead><tr><th>Measure</th><th>October</th><th>November</th><th>Change</th></tr></thead><tbody>$table</tbody></table></div>
+<aside><b>Lower returns softened the decline.</b> Gross sales fell $gross. A $returns reduction in returned merchandise value offset part of that loss. This explains the same revenue change from a second perspective.</aside>
+<p class="note">Sales means net revenue on completed orders. Returns reduce revenue in the original sale month at the price paid. All changes are November minus October. All monetary amounts are in Indian rupees (INR).</p>
+<footer><span>Revenue review &nbsp; / &nbsp; Synthetic retail data</span><span>01 &nbsp; / &nbsp; 02</span></footer>
+</article>
+<article>
+<header><span>Trustworthy AI &nbsp; / &nbsp; Supporting evidence</span><span>South &nbsp; · &nbsp; November 2026</span></header>
+<h1>Where the decline occurred</h1>
+<h2>Stores ranked by net revenue change (INR)</h2>
+<div class="scroll"><table class="stores" aria-label="Store results"><thead><tr><th>Store</th><th>Oct orders</th><th>Nov orders</th><th>Oct revenue</th><th>Nov revenue</th><th>Change</th></tr></thead><tbody>$rows</tbody></table></div>
+<h2>All five categories lost revenue</h2>
+$categories
+<p class="note">Bar length shows the size of the loss within this chart. Store and category totals each reconcile to the same regional change.</p>
+<h2>What to investigate next</h2>
+<p><b>Check order capture first.</b> Compare daily order records at stores 11 and 12 with point-of-sale logs. Look for missing dates, then compare cancellations and store opening days across both months.</p>
+<p><b>Check availability next.</b> Review inventory records for Home and Sports. The sales data alone cannot establish whether stock shortages, closures or reporting gaps occurred.</p>
+<footer><span>Source &nbsp; / &nbsp; Task 26.2 verified CSV snapshot</span><span>02 &nbsp; / &nbsp; 02</span></footer>
+</article></body></html>

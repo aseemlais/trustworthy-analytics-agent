@@ -372,3 +372,7 @@ Use one optional Groq JSON action to select the existing metric, monetary rankin
 ## Task 26.2 — Investigate a regional decline
 
 Reuse Task 26.1 for target selection. Keep the follow-up deterministic, combining counts, gross sales and returned value in one store query and computing weighted average order value locally. A second concurrent query groups by category. Joining these grains directly risks double-counting orders. Verify each view against the regional totals and independent CSVs. Show alternative breakdowns separately and avoid causal claims. See [the results and guide](task262.md).
+
+## Task 26.3 — Grounded reporting
+
+Use a deterministic offline template bound to the reviewed Task 26.2 snapshot. Free-form generation would add a model call and could change numbers or invent causal explanations. Keep the two financial breakdowns separate. Offer an optional guarded reader verification for reproducibility. See [the reporting guide](task263.md).
