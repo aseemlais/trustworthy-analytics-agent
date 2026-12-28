@@ -406,3 +406,7 @@ Enable only the owner-approved fixed demonstration on the tested Groq fast model
 ## Task 30 · Pin a deterministic baseline
 
 Use the existing isolated PostgreSQL test and the original 40-case rule report so pull requests can run without secrets, provider quota or private test data. Reject per-case regressions because net pass counts can hide a lost capability. Keep timing informational because hardware varies. Prefer browser-local comparisons and a labeled static snapshot over a public artifact proxy. Keep full model runs manual to preserve quota and distinguish provider availability from rule coverage.
+
+## Task 31 · Show the evidence behind the answer
+
+Use a reproducible local walkthrough with a verified decline and a counterexample. It demonstrates the dependency between reads and the early stop without model quota. Separate hosted page readiness from completed local queries. Label the historical single-model comparisons separately because they cannot establish the current router's accuracy. Keep the production UI unchanged after the responsive review.
